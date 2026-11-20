@@ -32,7 +32,7 @@ In Private Access, access to a private application needs an access token. That i
 [a DNS lookup can trigger an MFA prompt](https://chris-brumm.com/2026/07/When-DNS-Lookups-Trigger-MFA/) — name resolution
 through the private DNS path needs a token just like a TCP connection does.
 
-Both features act on that token:
+Both features are tied to that token:
 
 | | Sign-in frequency | Continuous Access Evaluation |
 |---|---|---|
