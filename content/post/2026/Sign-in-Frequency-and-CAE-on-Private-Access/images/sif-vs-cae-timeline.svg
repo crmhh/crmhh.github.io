@@ -94,8 +94,8 @@
 <g id="build-3">
   <text x="90" y="772" font-size="28" font-weight="600" fill="#7340D3">Universal CAE</text>
   <text x="90" y="806" font-size="23" font-style="italic" fill="#4F4961">"Has something changed?"</text>
-  <text x="90" y="838" font-size="21" fill="#8E8B99">An event revokes the token,</text>
-  <text x="90" y="864" font-size="21" fill="#8E8B99">GSA cuts the session.</text>
+  <text x="90" y="844" font-size="21" font-weight="600" fill="#7340D3">An event revokes the token,</text>
+  <text x="90" y="870" font-size="21" font-weight="600" fill="#7340D3">GSA cuts the session.</text>
 
   <!-- the event, coming down from Entra ID -->
   <text x="979" y="690" font-size="22" font-weight="600" fill="#7340D3" text-anchor="middle">user disabled &#183; password reset &#183; tokens revoked</text>
