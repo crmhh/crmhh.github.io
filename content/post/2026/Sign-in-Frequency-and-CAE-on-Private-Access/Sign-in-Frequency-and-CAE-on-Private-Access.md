@@ -19,6 +19,11 @@ There are a couple of interesting new security features in Global Secure Access,
 closer to Zero Trust Network Access. GSA now also supports device signals in Universal CAE (generally
 available since 30 October) and the sign-in frequency control (since 1 November, still in preview).
 
+With these two features we are now able to use identity controls to restrict network connections to
+legacy applications far more tightly than a VPN concentrator ever could. We can enforce per application
+that (almost) every new access requires a re-authentication, and that a change of a device's state ends
+sessions.
+
 In this blog post I want to look at why these features matter and how the two work together.
 
 ## Two controls on one access token
