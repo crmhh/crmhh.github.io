@@ -15,16 +15,11 @@ tags:
 categories: [ Global Secure Access ]
 ---
 
-Two dates, a day apart. On 30 October the device signals for Universal Continuous Access Evaluation
-quietly lost their preview label. On 1 November, sign-in frequency "every time" arrived for Microsoft
-Entra Private Access — as a new Conditional Access control, with three new documentation pages.
+There are a couple of interesting new security features in Global Secure Access, and we are getting
+closer to Zero Trust Network Access. GSA now also supports device signals in Universal CAE (generally
+available since 30 October) and the sign-in frequency control (since 1 November, still in preview).
 
-Taken together they change what a Global Secure Access session is. For the first time, access to a
-private application can be re-authenticated per application, and a session can be ended because a
-*device* changed. Neither of those is something a VPN concentrator does. A concentrator authenticates
-you to a tunnel once and does not look again; everything behind it stays reachable for as long as the
-tunnel lives. These are the per-resource controls that ZTNA was supposed to bring, and they arrive at
-the network layer — for applications that know nothing about identity.
+In this blog post I want to look at why these features matter and how the two work together.
 
 ## Two controls on one access token
 
