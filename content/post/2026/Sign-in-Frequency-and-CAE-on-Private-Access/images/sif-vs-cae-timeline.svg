@@ -14,7 +14,6 @@
 <!-- ============================== title + axis (always visible) ============================== -->
 <g id="frame">
   <text x="90" y="100" font-family="Aptos Display, Segoe UI, Arial, sans-serif" font-size="54" font-weight="600" fill="#090C16">Sign-in Frequency vs. Universal CAE</text>
-  <text x="90" y="150" font-size="27" fill="#4F4961">Two controls on the same access token: one watches the clock, the other waits for an event.</text>
 
   <text x="520"  y="252" font-size="21" fill="#8E8B99" text-anchor="middle">0</text>
   <text x="717"  y="252" font-size="21" fill="#8E8B99" text-anchor="middle">15</text>
@@ -47,9 +46,8 @@
 <g id="build-2">
   <text x="90" y="500" font-size="28" font-weight="600" fill="#2E3092">Sign-in frequency</text>
   <text x="90" y="534" font-size="23" font-style="italic" fill="#4F4961">"Has enough time passed?"</text>
-  <text x="90" y="566" font-size="21" fill="#8E8B99">Walls from the left. The clock</text>
-  <text x="90" y="592" font-size="21" fill="#8E8B99">drives it, nothing has to happen.</text>
-  <text x="90" y="620" font-size="21" font-weight="600" fill="#2E3092">Checked when a token is requested.</text>
+  <text x="90" y="572" font-size="21" font-weight="600" fill="#2E3092">Checked when you open a new</text>
+  <text x="90" y="598" font-size="21" font-weight="600" fill="#2E3092">connection to the app.</text>
 
   <!-- row A: periodic, 1 hour - one ragged wall, aligned to token refresh -->
   <rect x="520"  y="470" width="852" height="42" rx="5" fill="#37A37E"/>
@@ -96,8 +94,8 @@
 <g id="build-3">
   <text x="90" y="772" font-size="28" font-weight="600" fill="#7340D3">Universal CAE</text>
   <text x="90" y="806" font-size="23" font-style="italic" fill="#4F4961">"Has something changed?"</text>
-  <text x="90" y="838" font-size="21" fill="#8E8B99">An arrow from above. You do not</text>
-  <text x="90" y="864" font-size="21" fill="#8E8B99">schedule it, something happens.</text>
+  <text x="90" y="838" font-size="21" fill="#8E8B99">An event revokes the token,</text>
+  <text x="90" y="864" font-size="21" fill="#8E8B99">GSA cuts the session.</text>
 
   <!-- the event, coming down from Entra ID -->
   <text x="979" y="690" font-size="22" font-weight="600" fill="#7340D3" text-anchor="middle">user disabled &#183; password reset &#183; tokens revoked</text>
@@ -122,8 +120,7 @@
 
   <!-- the line that carries the slide -->
   <rect x="90" y="930" width="9" height="46" fill="#CFE120"/>
-  <text x="118" y="950" font-size="25" font-weight="600" fill="#090C16">Sign-in frequency costs prompts on a schedule. CAE costs nothing until something happens.</text>
-  <text x="118" y="978" font-size="21" fill="#4F4961">Same access token: one shortens its life, the other extends it and revokes on an event.</text>
+  <text x="118" y="950" font-size="25" font-weight="600" fill="#090C16">Sign-in frequency will prompt the user at a new connection attempt. CAE will cut the running session when something happens.</text>
 </g>
 
 <!-- provenance -->
