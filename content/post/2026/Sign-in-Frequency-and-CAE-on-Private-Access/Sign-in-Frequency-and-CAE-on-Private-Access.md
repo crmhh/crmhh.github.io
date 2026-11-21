@@ -133,6 +133,8 @@ EntraIdSignInEvents
 | order by Timestamp asc
 ```
 
+> 💡 For error codes in general, Fabian Bader maintains [a list of Entra ID error codes with their messages](https://cloudbrothers.info/en/entra-id-azure-ad-signin-errors/), published as JSON in [f-bader/EntraID-ErrorCodes](https://github.com/f-bader/EntraID-ErrorCodes), together with a KQL pattern that joins it onto your sign-in logs so the generic "Other" descriptions are replaced by readable ones. It is the fastest way to stop guessing what a code means, and it covers far more than the canonical reference does.
+
 If you now want to group the events that belong to one prompt, `CorrelationId` is the wrong choice, because that id covers far more than the single prompt: in my tenant 84 of these rows carried only **four** values, one of them spanning four hours and several unrelated re-authentications. `RequestId` and `UniqueTokenId` would be the alternatives, but they do not help here either, since they are issued per request and every row carries its own. They are the right columns for counting and for dropping duplicate rows — I have seen the same `70046` twice under an identical `UniqueTokenId` — but they group nothing. What really helps is grouping by time: the rows of one prompt arrive within about twenty seconds, and the next prompt is at least half a minute away.
 
 This query gives one row per re-authentication, with the number of token requests it took to get through.
@@ -221,8 +223,6 @@ DeviceTvmSoftwareInventory
 | summarize Devices = dcount(DeviceId) by SoftwareVendor, SoftwareName, SoftwareVersion
 | order by SoftwareVersion asc
 ```
-
-> 💡 For error codes in general, Fabian Bader maintains [a list of Entra ID error codes with their messages](https://cloudbrothers.info/en/entra-id-azure-ad-signin-errors/), published as JSON in [f-bader/EntraID-ErrorCodes](https://github.com/f-bader/EntraID-ErrorCodes), together with a KQL pattern that joins it onto your sign-in logs so the generic "Other" descriptions are replaced by readable ones. It is the fastest way to stop guessing what a code means, and it covers far more than the canonical reference does.
 
 ## The device signal in Universal CAE
 
