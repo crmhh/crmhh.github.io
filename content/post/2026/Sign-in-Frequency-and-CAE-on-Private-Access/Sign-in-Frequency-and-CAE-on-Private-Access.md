@@ -164,17 +164,17 @@ status **Not applied**. The second option carries the risk of locking out indivi
 Which one you want depends heavily on your use case and your implementation strategy. For me this has
 a parallel to the use of Quick Access: whether you want a gentle rollout, or strong controls early on.
 
-Client versions are the sharper edge. A Device platforms condition filters by platform, not by client
-version, so a Windows device carrying an older client sits inside a Windows-only policy and is blocked
-with nothing to rescue it — your client update pipeline becomes an availability dependency for that
-application. Microsoft effectively acknowledges this by recommending Report-only mode plus the traffic
-logs to audit which versions your users actually run before you enable anything.
+Both variants share a risk that is not entirely obvious, but very relevant in practice: **outdated
+Windows clients**. The reason is that the Device platforms condition only distinguishes operating
+systems, not client versions.
 
-For a step-up control on an administrative jump box, denying an under-versioned client is arguably the
-right answer, and because the platform condition exists the choice is yours. Universal CAE resolves the
-same kind of dependency the other way: it needs the Windows client 1.8.239.0 or later, and on other
-platforms it simply "uses regular access tokens". One control denies access when it cannot apply, the
-other stops protecting without saying so.
+To prepare the implementation, Microsoft recommends Report-only mode in Conditional Access and an
+evaluation of the traffic logs, for which I have queries below. I am sceptical about the first one,
+since Report-only tells you which users a policy would hit, not which client version they are running.
+
+Interestingly, Universal CAE has the same version dependency and resolves it as a fail-open: it needs
+the Windows client **1.8.239.0 or later**, and on other platforms it simply *"uses regular access
+tokens"*.
 
 ## Seeing it in your own tenant
 
