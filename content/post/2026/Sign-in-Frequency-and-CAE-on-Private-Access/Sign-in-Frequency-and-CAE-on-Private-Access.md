@@ -235,11 +235,11 @@ What is new — and only for Universal CAE, which means for Global Secure Access
 
 For a solution like GSA this is far more powerful than it looks at first, because the risk for access through GSA comes from compromised devices much more than from compromised users, and it therefore pays straight into the assume breach principle of a ZTNA solution.
 
-That gap is now closed, and it is generally available. The chain runs from Defender for Endpoint's machine risk score, through an Intune compliance policy that consumes it, into the Entra device state, and from there into CAE. In our lab the user-facing sequence was a toast in the Global Secure Access client followed by the tunnels disconnecting **2 minutes 3 seconds** later. For comparison, revoking a user's refresh tokens produced the same effect with a **2 minute 9 second** gap.
+The chain runs from Defender for Endpoint's machine risk score, through an Intune compliance policy that consumes it, into the Entra device state, and from there into CAE — without that compliance policy nothing happens. In my lab a toast in the Global Secure Access client was followed by the tunnels disconnecting **2 minutes 3 seconds** later, and revoking a user's refresh tokens produced the same effect in **2 minutes 9 seconds** — so both paths take about the same time.
 
 | ![Picture 4: the MDE to Intune to Entra chain, and where it takes effect](/post/2026/Sign-in-Frequency-and-CAE-on-Private-Access/images/device-signal-mde-chain.svg) |
 |:--:|
-| *Picture 4: the detection chain — Defender for Endpoint machine risk, an Intune compliance policy that consumes it, the Entra device state — has worked for years. What changed in October is that the result reaches a session that is already running.* |
+| *Picture 4: the detection chain has worked for years. What changed in October is that its result reaches a session that is already running.* |
 
 The demo below runs that chain end to end. The trigger is a custom detection rule rather than a test file, so nothing is simulated: Defender for Endpoint raises the machine risk, the Intune compliance policy consumes it, the device state changes in Entra, and the Global Secure Access client loses its tunnels. What is worth watching is the gap between the client's notification and the tunnels actually going down — the session keeps working across it.
 
