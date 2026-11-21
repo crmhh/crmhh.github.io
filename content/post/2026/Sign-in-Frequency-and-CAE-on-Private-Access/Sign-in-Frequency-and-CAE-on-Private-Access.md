@@ -229,7 +229,7 @@ DeviceTvmSoftwareInventory
 
 ## The device signal in Universal CAE
 
-Universal CAE extends Continuous Access Evaluation to anything reached through Global Secure Access, without the application having to be CAE-aware — an SSH jump box or an old file share is never going to implement OIDC, and here it does not have to. Tokens live 60 to 90 minutes and support near-real-time revocation; the mechanics are in [Token Replay Protection and the Compliant Network Check](https://chris-brumm.com/2026/04/Token-Replay-Protection-and-the-Compliant-Network-Check/).
+Universal CAE lets us use CAE for all resources that are accessed through Global Secure Access. The application itself does not have to be CAE-capable, and this is one of the biggest strengths of Global Secure Access, because in Private Access scenarios we often find applications that will probably never implement OIDC, such as a file share or an RDP connection. How that works I described in [Token Replay Protection and the Compliant Network Check](https://chris-brumm.com/2026/04/Token-Replay-Protection-and-the-Compliant-Network-Check/).
 
 Until 30 October, it had no device signal — neither classic CAE nor Universal CAE listed a device event. A device that fell out of compliance, got disabled or got deleted did not touch a Global Secure Access session that was already running. Device state was enforced at issuance, which meant the *next* token request was blocked while the current one ran to expiry. That was the gap in the "ZTNA replaces the VPN" story: Conditional Access per application segment is true at the moment of issuance and silent for up to a token lifetime afterwards.
 
