@@ -73,7 +73,7 @@ It follows that a session already in progress is not re-evaluated, because it is
 
 In addition I learned that the authentication frequency requirement is enforced **per application**, not per application segment. A connection to a host in a different segment of the same application will not be prompted within the time window. In my lab I saw a prompt for a connection to a target in a different app 42 seconds after that authentication, while a target in the same app connected silently. This is an important point, and one more reason to publish applications granularly instead of bundling hosts into one.
 
-In my lab such a prompt needed between 25 and 29 seconds, about nine of which were the user approving.
+In my lab the whole re-authentication took between 25 and 29 seconds, but that depends heavily on which authentication methods the user has and on whether they were expecting the prompt.
 
 | ![Picture 2: the sign-in log beside a running session, with nothing in it](/post/2026/Sign-in-Frequency-and-CAE-on-Private-Access/images/signin-log-empty-while-session-runs.png) |
 |:--:|
