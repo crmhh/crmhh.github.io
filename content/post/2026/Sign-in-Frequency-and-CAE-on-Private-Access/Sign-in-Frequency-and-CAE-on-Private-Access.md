@@ -209,7 +209,7 @@ NetworkAccessTraffic
 
 In my lab the matched sign-ins were exactly five minutes after `Token3PIssuedAt`. To be honest, I only noticed that because the timestamps did not match while I was searching for the right token id. Subtract those five minutes and the token lifetime lands exactly in the expected 60 to 90 minutes.
 
-**Auditing client versions before you enable anything.** The configuration guide tells you, twice, to "use the Global Secure Access Traffic Logs to validate the versions of GSA client that these users are using" — but the documented portal view of those logs shows only a device *category*, not a version. The version is in the Log Analytics table:
+**Auditing client versions before you enable anything.** The configuration guide tells you to "use the Global Secure Access Traffic Logs to validate the versions of GSA client that these users are using". The quickest way there is the **Clients Activity and Status** workbook under **Global Secure Access > Monitor > Workbooks**: its *Active Clients* tab lists every client with its **Agent Version**. Microsoft describes that workbook in a single line and says nothing about its columns, so you only find that out by opening it. For a rollout I would rather have the counts than the rows, and those come from the Log Analytics table:
 
 ```kusto
 NetworkAccessTraffic
