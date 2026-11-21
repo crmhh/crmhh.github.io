@@ -48,17 +48,15 @@ Both features are tied to that token:
 
 ## Every time strict and the five-minute window
 
-The control to pick is **Every time strict (preview)**, and this is the part most people will get wrong.
-Microsoft's configuration guide is unusually direct about it:
+At the same time as the GSA support for sign-in frequency every time, a new control also arrived in
+Conditional Access: **Every time strict (preview)**. Microsoft's configuration guide is very clear and direct about
+this control:
 
 > Select **Every time strict (preview)**. The **Every time** option does not apply to Global Secure
 > Access private applications.
 
-Read that as guidance on which control to configure, which is clearly how it is meant. I would not read
-it as a promise that a plain **Every time** policy pointed at a private application has no effect — those
-are different statements, and the documentation does not say which one it intends. If you still have
-such a policy lying around from earlier experiments, the safe assumption is that it may still be
-prompting people, and the cheap move is to check rather than to assume it went inert.
+Since the documentation does not say what an existing **Every time** policy still does to a private
+application, my clear advice is to switch over if you have active policies.
 
 `Every time strict` is a new, general-purpose Conditional Access control — you can use it without GSA
 at all. It was first documented on 2 November, in the same change that added the Private Access pages.
