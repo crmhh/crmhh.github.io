@@ -70,8 +70,8 @@
 <!-- === BUILD 2: the session that is already open, today === -->
 <g id="build-2">
   <text x="90" y="472" font-size="26" font-weight="600" fill="#E7382B">The open session, today</text>
-  <text x="90" y="502" font-size="20" fill="#2E2C36">No new token is requested, so</text>
-  <text x="90" y="528" font-size="20" fill="#2E2C36">nothing is ever evaluated.</text>
+  <text x="90" y="502" font-size="20" fill="#2E2C36">It is not a new connection,</text>
+  <text x="90" y="528" font-size="20" fill="#2E2C36">so GSA never checks it.</text>
 
   <rect x="520" y="450" width="1180" height="50" rx="6" fill="#37A37E"/>
   <rect x="520" y="444" width="8" height="62" fill="#2E3092"/>

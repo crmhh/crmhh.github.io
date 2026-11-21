@@ -117,17 +117,17 @@ different app 42 seconds after that authentication, while a target in the same a
 This is an important point, and one more reason to publish
 applications granularly instead of bundling hosts into one.
 
-| ![Picture 2: what sign-in frequency reaches on an RDP session, and what it does not](/post/2026/Sign-in-Frequency-and-CAE-on-Private-Access/images/rdp-session-sif-vs-cae.svg) |
+| ![Picture 2: the sign-in log beside a running session, with nothing in it](/post/2026/Sign-in-Frequency-and-CAE-on-Private-Access/images/signin-log-empty-while-session-runs.png) |
 |:--:|
-| *Picture 2: an admin session to a domain controller. New connections are gated, but only when the client actually asks for a token — at most once every five minutes, per application. The session already running never asks, which is why until October nothing could end it.* |
+| *Picture 2: the sign-in log for the RDP session above, which ran from 16:09 to 18:32. Seven rows at the moment it was established — four refusals, the prompt, the token — and nothing for the two and a half hours it then stayed open. There is no error-code filter on that query: those are all the rows there are.* |
 
 So sign-in frequency governs *starting* work on an application; Continuous Access Evaluation reaches
 work already in progress. That is the real answer to the question I get every time I show this: why
 would I still need CAE if I have re-authentication every time?
 
-| ![Picture 3: the sign-in log beside a running session, with nothing in it](/post/2026/Sign-in-Frequency-and-CAE-on-Private-Access/images/signin-log-empty-while-session-runs.png) |
+| ![Picture 3: what sign-in frequency reaches on an RDP session, and what it does not](/post/2026/Sign-in-Frequency-and-CAE-on-Private-Access/images/rdp-session-sif-vs-cae.svg) |
 |:--:|
-| *Picture 3: the sign-in log for the RDP session above, which ran from 16:09 to 18:32. Seven rows at the moment it was established — four refusals, the prompt, the token — and nothing for the two and a half hours it then stayed open. There is no error-code filter on that query: those are all the rows there are.* |
+| *Picture 3: an admin session to a domain controller. New connections are gated, at most once every five minutes and per application. The session already running is never checked by sign-in frequency, and until October no device signal could end it either.* |
 
 Microsoft now documents one more consequence:
 
