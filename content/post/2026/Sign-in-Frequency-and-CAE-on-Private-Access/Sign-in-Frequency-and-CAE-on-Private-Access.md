@@ -167,7 +167,7 @@ EntraIdSignInEvents
 
 An empty stretch in that output, while connections are being opened, is the mechanism from *Token acquisition, not connections* in its most direct form.
 
-> 💡 A side observation from looking at the logs: as with sign-in frequency, GSA goes its own way for CAE as well. The tokens for Private Access show up in `AuthenticationProcessingDetails` with `Is CAE Token` **false**, and they only carry the standard lifetime of 60 to 70 minutes — which you can see for yourself in the token reuse query against the network logs below.
+> 💡 A side observation from looking at the logs: as with sign-in frequency, GSA goes its own way for CAE as well. The tokens for Private Access show up in `AuthenticationProcessingDetails` with `Is CAE Token` **false**, and they carry an ordinary access token lifetime of 60 to 90 minutes instead of the long one a CAE-capable token would get. You can see that in the token reuse query against the network logs below.
 
 **Watching a token get reused.** This is the one I would start with, because it shows the mechanism from *Token acquisition, not connections* directly, with no lab setup. The Global Secure Access traffic logs carry the access token's identity and lifetime per transaction:
 
@@ -184,6 +184,8 @@ NetworkAccessTraffic
 ```
 
 One `Token3PUniqueId` against many `ConnectionId` values is token reuse, visible in your own data. That is sign-in frequency not being consulted, because nothing asked for a token. `Token3PExpiry` minus `Token3PIssuedAt` also gives you the real token lifetime instead of the documented range.
+
+Do not compute the time since the last authentication from `Token3PIssuedAt`. On every row I looked at, that timestamp sits exactly five minutes before the sign-in event that issued the token — presumably the token's not-before rather than its issue time. Five minutes is the whole window you are trying to measure.
 
 The same rows also tie back to the sign-in that issued the token, though not on the column you would reach for first. `NetworkAccessTraffic` carries two token identifiers: `Token3PUniqueId`, the token used against the private application, and a plain `UniqueTokenId`, documented in exactly the same words as the sign-in column of that name. The identically named pair is the trap — `UniqueTokenId` was **empty on every Private Access row I looked at**. The join runs on `Token3PUniqueId`:
 
