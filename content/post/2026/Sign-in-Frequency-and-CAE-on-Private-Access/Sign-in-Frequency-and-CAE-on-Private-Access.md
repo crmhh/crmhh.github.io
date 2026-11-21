@@ -59,20 +59,14 @@ Since the documentation does not say what an existing **Every time** policy stil
 application, my clear advice is to switch over if you have active policies.
 
 `Every time strict` is a new, general-purpose Conditional Access control — you can use it without GSA
-at all. It was first documented on 2 November, in the same change that added the Private Access pages.
-Its documented purpose is applications that need genuinely fresh authentication for a sensitive action:
-e-prescribing, payment approval. Microsoft is explicit that it should target specific applications, and
-that it must not be applied to Office 365 apps.
+at all. Its documented purpose is applications that need genuinely fresh authentication for a sensitive
+action: e-prescribing, payment approval. Microsoft is explicit that it should target specific
+applications, and that it must not be applied to Office 365 apps.
 
-Then there is a detail you only find by reading the Conditional Access page against the Global Secure
-Access page. The control itself has a **ten-second** validity window; Private Access has a **five-minute
-reauthentication window**, per application. So on a private application you do not get the ten-second
-freshness the control is built around.
-
-The ten seconds are not overridden by the five minutes. They are only consulted when the client asks
-for a token, and the client holds one access token per private application and reuses it. The interval
-that governs a private application is therefore the client's, not the policy's — which is the difference
-between a control you can tighten and one you cannot.
+But there is one detail you only find by reading the Conditional Access page against the Global Secure
+Access page: the control itself has a **ten-second** validity window; Private Access has a **five-minute
+reauthentication window**, per application. **In plain terms, this means that with GSA we only get the
+five-minute window.**
 
 Microsoft's own worked example: a user authenticates at 09:01:15, closes
 the terminal at 09:01:55, reopens it at 09:03:45 and is *not* prompted. At 09:10:34 they are, because
