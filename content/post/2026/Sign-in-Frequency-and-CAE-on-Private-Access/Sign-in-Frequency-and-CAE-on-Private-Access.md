@@ -183,7 +183,7 @@ NetworkAccessTraffic
 | order by Token3PIssuedAt asc
 ```
 
-In the `NetworkAccessTraffic` logs I first searched the Entra token id in the `UniqueTokenId` field — the description in the docs looks like it should be the one — and only a full text search in `EntraIdSignInEvents` (and a chat with Fabian) brought me to the `Token3PUniqueId` field. On the Private Access rows I looked at, `UniqueTokenId` is empty. A nice additional find is that in addition to the token id there are also the `Token3PIssuedAt` and `Token3PExpiry` fields, allowing us to calculate the token lifetimes — I get up to almost 95 minutes, which is above the documented 60 to 90 minutes. My suspicion is that `Token3PIssuedAt` is not the issue time at all, but the token's not-before.
+In the `NetworkAccessTraffic` logs I first searched the Entra token id in the `UniqueTokenId` field — the description in the docs looks like it should be the one — and only a full text search in `EntraIdSignInEvents` brought me to the `Token3PUniqueId` field. On the Private Access rows I looked at, `UniqueTokenId` is empty. A nice additional find is that in addition to the token id there are also the `Token3PIssuedAt` and `Token3PExpiry` fields, allowing us to calculate the token lifetimes — I get up to almost 95 minutes, which is above the documented 60 to 90 minutes. My suspicion is that `Token3PIssuedAt` is not the issue time at all, but the token's not-before.
 
 The join against the sign-in log is the indication, and it runs on `Token3PUniqueId`:
 
@@ -262,7 +262,7 @@ Neither control is complete on its own, and together they are the first time a P
 
 ## Attribution and References
 
-[THANKS] Thanks to … for input, discussion and proofreading.
+[THANKS] Thanks to … for input, discussion and proofreading — and to [Fabian Bader](https://cloudbrothers.info/) for showing me how to use a full text search properly.
 
 - [Microsoft Learn: Microsoft Entra Private Access sign-in every time (preview)](https://learn.microsoft.com/entra/global-secure-access/concept-private-access-sign-in-every-time)
 - [Microsoft Learn: Configure sign-in every time for Microsoft Entra Private Access (preview)](https://learn.microsoft.com/entra/global-secure-access/how-to-configure-sign-in-every-time)
