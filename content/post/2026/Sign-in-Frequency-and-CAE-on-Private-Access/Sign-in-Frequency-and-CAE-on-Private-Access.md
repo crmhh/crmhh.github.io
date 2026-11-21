@@ -209,7 +209,7 @@ NetworkAccessTraffic
 
 In my lab the matched sign-ins were exactly five minutes after `Token3PIssuedAt`. To be honest, I only noticed that because the timestamps did not match while I was searching for the right token id. Subtract those five minutes and the token lifetime lands exactly in the expected 60 to 90 minutes.
 
-**Auditing client versions before you enable anything.** The configuration guide tells you to use the Global Secure Access traffic logs to validate which client versions your users are running. The quickest way there is the **Clients Activity and Status** workbook under **Global Secure Access > Monitor > Workbooks**, whose *Active Clients* tab lists every client with its **Agent Version**. That is a good first indication, but for a rollout I want the counts rather than the rows:
+**Auditing client versions before you enable anything.** The configuration guide tells you to use the Global Secure Access traffic logs to validate which client versions your users are running. The quickest way there is the **Clients Activity and Status** workbook under **Global Secure Access > Monitor > Workbooks**, whose *Active Clients* tab lists every client with its **Agent Version**. That is a good first overview, but for a rollout I want the counts rather than the rows:
 
 ```kusto
 NetworkAccessTraffic
