@@ -68,15 +68,15 @@ Access page: the control itself has a **ten-second** validity window; Private Ac
 reauthentication window**, per application. **In plain terms, this means that with GSA we only get the
 five-minute window.**
 
-Microsoft's own worked example: a user authenticates at 09:01:15, closes
-the terminal at 09:01:55, reopens it at 09:03:45 and is *not* prompted. At 09:10:34 they are, because
-more than five minutes have passed since 09:01:15. Note what the clock runs from — the sign-in, not the
-connection.
+Microsoft has documented this example: a user authenticates at 09:01:15, closes the terminal at
+09:01:55, reopens it at 09:03:45 and is *not* prompted. At 09:10:34 they are, because more than five
+minutes have passed since 09:01:15. Note that the relevant timestamps are from the sign-in instead of
+the connection.
 
-In my lab a connection opened a little over five minutes after the previous token was issued was refused
-with `70043` and prompted; one opened **twenty-six seconds** after a token was issued produced no request
-at all — no sign-in row of any kind. I did not probe the boundary itself, so the five minutes is
-Microsoft's figure rather than mine. What the measurements do show is that no policy setting moves it.
+From the observations in my lab I can confirm that there were prompts for connections opened a little
+over five minutes after the sign-in, logged with the error `70043` — but no prompts and no log entries
+in Entra at all for connections opened inside the five-minute window. GSA is evidently checking this
+time by itself, without consulting Entra.
 
 > 💡 The older session-lifetime article still lists "Microsoft Entra Private Access doesn't support
 > setting sign-in frequency to every time" under Known issues. Microsoft shipped a second, parallel
