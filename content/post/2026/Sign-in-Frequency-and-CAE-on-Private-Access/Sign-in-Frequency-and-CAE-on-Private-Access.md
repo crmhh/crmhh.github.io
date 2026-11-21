@@ -121,9 +121,9 @@ applications granularly instead of bundling hosts into one.
 |:--:|
 | *Picture 2: the sign-in log for the RDP session above, which ran from 16:09 to 18:32. Seven rows at the moment it was established — four refusals, the prompt, the token — and nothing for the two and a half hours it then stayed open. There is no error-code filter on that query: those are all the rows there are.* |
 
-So sign-in frequency governs *starting* work on an application; Continuous Access Evaluation reaches
-work already in progress. That is the real answer to the question I get every time I show this: why
-would I still need CAE if I have re-authentication every time?
+So sign-in frequency governs *starting* work on an application, and Continuous Access Evaluation
+reaches work already in progress. Re-authentication every time therefore does not remove the need for
+CAE.
 
 | ![Picture 3: what sign-in frequency reaches on an RDP session, and what it does not](/post/2026/Sign-in-Frequency-and-CAE-on-Private-Access/images/rdp-session-sif-vs-cae.svg) |
 |:--:|
@@ -135,19 +135,20 @@ Microsoft now documents one more consequence:
 > may trigger a sign in frequency related authentication prompt without an explicit user action.
 
 Background traffic raising an authentication prompt is exactly the
-effect I described in [the DNS posts](https://chris-brumm.com/2026/08/Private-DNS-Suffix-and-Segment-Hygiene/), and it is now Microsoft's own
-stated reason to prefer per-app segmentation over a broad Quick Access configuration. If you put this
-control on Quick Access, you have put it on name resolution.
+effect I described in [the DNS posts](https://chris-brumm.com/2026/08/Private-DNS-Suffix-and-Segment-Hygiene/), and Microsoft now gives it as a
+reason to prefer per-app segmentation over a broad Quick Access configuration. On Quick Access the
+control also applies to name resolution.
 
 ## Supported clients, and what happens to the others
 
-Sign-in every time is Windows only, and it needs the Global Secure Access client **2.34.222 or later**.
-Below that version, or on any other operating system, access to an enforced application is **blocked**.
-Microsoft's own test table says "Access is blocked" for both cases, and it calls these "blocking
-policies" when it reminds you to exclude your emergency access accounts.
+At the moment, sign-in every time on GSA is only available for Windows clients from version
+**2.34.222** on. Older Windows clients and all other systems are blocked when the control is enforced
+for them. So it is
+important to decide which behaviour you want for those systems, and to exclude break-glass accounts,
+for example.
 
-The documented mitigation is a Conditional Access **Device platforms** condition scoped to Windows,
-which leaves you two options:
+The key to adjusting that behaviour is the **Device platforms** condition, and we have these two
+options:
 
 | Approach | What you get |
 |---|---|
