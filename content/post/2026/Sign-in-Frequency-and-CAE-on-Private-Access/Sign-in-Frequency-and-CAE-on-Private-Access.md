@@ -220,7 +220,7 @@ NetworkAccessTraffic
 | order by AgentVersion asc
 ```
 
-`AgentVersion` is documented only as "the version of the agent connecting", and it sits among a group of fields that are otherwise about AI agents, so I checked: it carries the Global Secure Access client version, matching the installed build exactly. If you would rather have a second source, or your users are not generating Private Access traffic yet, Defender for Endpoint's software inventory answers the same question from another direction:
+`AgentVersion` is documented only as "the version of the agent connecting", among fields that otherwise deal with AI agents — it is the client version, and it matched my installed build. Since this only shows the clients that are connecting, the software inventory of Defender for Endpoint is a very good option as well:
 
 ```kusto
 DeviceTvmSoftwareInventory
