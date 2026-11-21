@@ -114,9 +114,9 @@ Interestingly, Universal CAE has the same version dependency and resolves it as 
 
 ## Seeing it in your own tenant
 
-Three things I needed while working on this are not in the documentation, so here they are. The column names come from a real tenant, but you should still sanity-check each query against yours.
+Three things I needed while working on this are not in the documentation, so here they are.
 
-**Catching a sign-in frequency event.** The event emits *two* different error codes at two different endpoints in the same flow: **70043** at the token endpoint, when the silent refresh is refused, and **70046** at the authorize endpoint, when the interactive leg opens. The canonical AADSTS reference carries only 70043; 70046 lives in a different article. So a rule keyed on either one alone sees half the event, and may see nothing.
+**Catching a sign-in frequency event.** To evaluate the sign-ins I use `EntraIdSignInEvents`. In my environment a prompt first shows up as four events with the error code **70043** at the token endpoint, because the token refresh fails, and then with the error code **70046** at the authorize endpoint, because the client now switches to an interactive sign-in. So it is important to filter for both in our query. That is easy to miss, because the canonical AADSTS reference lists only `70043`; `70046` is documented in a different article.
 
 ```kusto
 EntraIdSignInEvents
@@ -133,7 +133,7 @@ EntraIdSignInEvents
 
 A gate has a constant head: four `70043` rows, then a `70046`. `LogonType` separates those two codes more reliably than the endpoint does — the `70043` rows are `nonInteractiveUser` and the `70046` is `interactiveUser`. The tail varies. Three of my gates ended in a single success, a `nonInteractiveUser` row carrying `ErrorCode 0`; a fourth ended in two, an `interactiveUser` success followed by the `nonInteractiveUser` one. Count gates on the head rather than on the success rows. End to end, from the first refused request to the connection being established, a gate cost between 25 and 29 seconds, about nine of which were the user approving.
 
-Assembling those rows into one event is harder than it looks, and `CorrelationId` is the trap. In my tenant 84 of these rows carried only **four** `CorrelationId` values, one of them spanning four hours and several unrelated re-authentications — it is stable per application, not per flow. `RequestId` and `UniqueTokenId` are per request, which makes them right for counting and for dropping duplicate rows (I have seen the same `70046` row twice under an identical `UniqueTokenId`), but they group nothing either. What delimits one gate is time: a burst inside about twenty seconds, with the next gate at least half a minute away.
+If you now want to group the events that belong to one prompt, `CorrelationId` is the wrong choice, because that id covers far more than the single prompt: in my tenant 84 of these rows carried only **four** values, one of them spanning four hours and several unrelated re-authentications. `RequestId` and `UniqueTokenId` would be the alternatives, but they do not help here either, since they are issued per request and every row carries its own. They are the right columns for counting and for dropping duplicate rows — I have seen the same `70046` twice under an identical `UniqueTokenId` — but they group nothing. What really helps is grouping by time: the rows of one prompt arrive within about twenty seconds, and the next prompt is at least half a minute away.
 
 ```kusto
 EntraIdSignInEvents
