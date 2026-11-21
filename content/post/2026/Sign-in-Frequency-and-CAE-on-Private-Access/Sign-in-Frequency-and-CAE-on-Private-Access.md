@@ -83,21 +83,24 @@ time by itself, without consulting Entra.
 > page rather than correcting that one, so if you search for this feature you can easily land on the
 > page that says it does not exist.
 
-## Token acquisition, not connections
+## Who actually enforces the five minutes
 
-This is the part I found most useful to understand, because once you see it the feature stops being
-surprising.
+This part was the most instructive for me, and I was on the wrong track for quite a while, because I
+assumed that sign-in frequency is enforced by Entra in this case as well.
 
-Sign-in frequency is attached to **token acquisition**. It is evaluated when something asks Entra for a
-token. Microsoft states the general principle on the Conditional Access page:
+What matters is how long ago the user last authenticated. Entra marks the token, GSA reads that value
+and enforces it itself: when a new connection to an application is built and the last authentication is
+more than five minutes old, GSA requires a re-authentication — per application.
 
-> Applying the control alone isn't sufficient if the application continues to use its existing session
-> without requesting a new token.
-
-And for Private Access specifically:
+Microsoft's Private Access page says it plainly:
 
 > This feature is triggered when a new network connection is established to the protected private
 > application. It doesn't guarantee a fresh prompt for every command, transaction, or patient record.
+
+> 💡 If you know sign-in frequency from ordinary Conditional Access, this is where Global Secure
+> Access differs. In the usual case the control is evaluated at application access. For a private
+> application, Entra only marks the token and GSA does the checking itself, when a new network
+> connection is built.
 
 Two things follow.
 
