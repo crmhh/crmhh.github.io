@@ -102,10 +102,8 @@ Microsoft's Private Access page says it plainly:
 > This feature is triggered when a new network connection is established to the protected private
 > application. It doesn't guarantee a fresh prompt for every command, transaction, or patient record.
 
-Two things follow.
-
-The first is that a session already in progress is not re-evaluated. No new token is requested, so
-nothing reaches Conditional Access. The configuration guide concedes this in the shape of a test
+It follows that a session already in progress is not re-evaluated, because it is simply not a new
+connection. The configuration guide concedes this in the shape of a test
 instruction — when it walks you through validating the five-minute window, it tells you to close the
 connection and *"ensure that the application process which initiated the connection is completely
 closed (this ensures that the network flow is terminated)"*. You have to terminate the flow for the
@@ -115,10 +113,12 @@ no prompt — while a second connection opened moments after one of them, to a d
 application, was gated. The live session is not what is being checked, and nothing about it exempts the
 next connection either.
 
-The second is that the token is held **per application**, not per application segment — worth knowing
-if you segment finely. A connection to a host in a different segment of the same application reuses the
-same token, so it is never evaluated. Splitting an application into segments buys you no additional
-re-authentication: the application is the unit, and a separate gate needs a separate application.
+In addition I learned that the authentication frequency requirement is enforced **per application**, not
+per application segment. A connection to a host in a different segment of the same application will not
+be prompted within the time window. In my lab I saw a prompt for a connection to a target in a
+different app 42 seconds after that authentication, while a target in the same app connected silently.
+This is an important point, and one more reason to publish
+applications granularly instead of bundling hosts into one.
 
 | ![Picture 2: what sign-in frequency reaches on an RDP session, and what it does not](/post/2026/Sign-in-Frequency-and-CAE-on-Private-Access/images/rdp-session-sif-vs-cae.svg) |
 |:--:|
