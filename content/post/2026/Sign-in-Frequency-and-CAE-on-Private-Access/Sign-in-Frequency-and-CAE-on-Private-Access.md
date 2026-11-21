@@ -169,7 +169,7 @@ An empty stretch in that output, while connections are being opened, is the mech
 
 > 💡 A side observation from looking at the logs: as with sign-in frequency, GSA goes its own way for CAE as well. The tokens for Private Access show up in `AuthenticationProcessingDetails` with `Is CAE Token` **false**, and they carry an ordinary access token lifetime of 60 to 90 minutes instead of the long one a CAE-capable token would get. You can see that in the token reuse query against the network logs below.
 
-**Watching a token get reused.** This is the one I would start with, because it shows the mechanism from *Token acquisition, not connections* directly, with no lab setup. The Global Secure Access traffic logs carry the access token's identity and lifetime per transaction:
+**Watching a token get reused.** Even with sign-in frequency every time configured, one token is used for several connections — that is what the five-minute window allows. In the `NetworkAccessTraffic` logs we can see it by counting the `ConnectionId` values per `Token3PUniqueId`, as this query shows:
 
 ```kusto
 NetworkAccessTraffic
@@ -183,11 +183,9 @@ NetworkAccessTraffic
 | order by Token3PIssuedAt asc
 ```
 
-One `Token3PUniqueId` against many `ConnectionId` values is token reuse, visible in your own data. That is sign-in frequency not being consulted, because nothing asked for a token. `Token3PExpiry` minus `Token3PIssuedAt` also gives you the real token lifetime instead of the documented range.
+In the `NetworkAccessTraffic` logs I first searched the Entra token id in the `UniqueTokenId` field — the description in the docs looks like it should be the one — and only a full text search in `EntraIdSignInEvents` (and a chat with Fabian) brought me to the `Token3PUniqueId` field. On the Private Access rows I looked at, `UniqueTokenId` is empty. A nice additional find is that in addition to the token id there are also the `Token3PIssuedAt` and `Token3PExpiry` fields, allowing us to calculate the token lifetimes — I get up to almost 95 minutes, which is above the documented 60 to 90 minutes. My suspicion is that `Token3PIssuedAt` is not the issue time at all, but the token's not-before.
 
-Do not compute the time since the last authentication from `Token3PIssuedAt`. On every row I looked at, that timestamp sits exactly five minutes before the sign-in event that issued the token — presumably the token's not-before rather than its issue time. Five minutes is the whole window you are trying to measure.
-
-The same rows also tie back to the sign-in that issued the token, though not on the column you would reach for first. `NetworkAccessTraffic` carries two token identifiers: `Token3PUniqueId`, the token used against the private application, and a plain `UniqueTokenId`, documented in exactly the same words as the sign-in column of that name. The identically named pair is the trap — `UniqueTokenId` was **empty on every Private Access row I looked at**. The join runs on `Token3PUniqueId`:
+The join against the sign-in log is the indication, and it runs on `Token3PUniqueId`:
 
 ```kusto
 NetworkAccessTraffic
@@ -202,7 +200,7 @@ NetworkAccessTraffic
 | order by Token3PIssuedAt asc
 ```
 
-That gives every reused token the sign-in that minted it, which is the whole chain in one result set: the re-authentication, the token it produced, and the connections that then ran on it without any further evaluation.
+Every row the join matched was the successful token request — and it sat exactly five minutes after `Token3PIssuedAt`, on all 19 tokens. Correct for those five minutes and every lifetime falls inside the documented 60 to 90 minutes. It also means you should not compute the time since the last authentication from that column, because the error is five minutes: the whole window you are trying to measure.
 
 **Auditing client versions before you enable anything.** The configuration guide tells you, twice, to "use the Global Secure Access Traffic Logs to validate the versions of GSA client that these users are using" — but the documented portal view of those logs shows only a device *category*, not a version. The version is in the Log Analytics table:
 
