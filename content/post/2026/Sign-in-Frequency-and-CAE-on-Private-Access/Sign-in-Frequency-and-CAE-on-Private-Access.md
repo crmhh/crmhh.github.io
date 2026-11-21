@@ -172,8 +172,6 @@ EntraIdSignInEvents
 | order by Timestamp asc
 ```
 
-An empty stretch in that output, while connections are being opened, is the mechanism from *Token acquisition, not connections* in its most direct form.
-
 > 💡 A side observation from looking at the logs: as with sign-in frequency, GSA goes its own way for CAE as well. The tokens for Private Access show up in `AuthenticationProcessingDetails` with `Is CAE Token` **false**, and they carry an ordinary access token lifetime of 60 to 90 minutes instead of the long one a CAE-capable token would get. You can see that in the token reuse query against the network logs below.
 
 **Watching a token get reused.** Even with sign-in frequency every time configured, one token is used for several connections — that is what the five-minute window allows. In the `NetworkAccessTraffic` logs we can see it by counting the `ConnectionId` values per `Token3PUniqueId`, as this query shows:
