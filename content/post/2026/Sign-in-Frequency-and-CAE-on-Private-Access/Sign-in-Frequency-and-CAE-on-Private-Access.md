@@ -155,7 +155,14 @@ options:
 | Scope to Windows | macOS, iOS and Android "aren't subject to this policy and can connect if their other access requirements are satisfied" — the application stays reachable from those platforms, without the step-up |
 | Leave platforms unscoped | those devices are blocked |
 
-The first one fails quietly: the policy reports success and the application looks protected.
+So we have a fail-open or a fail-closed option, and both carry their own risks.
+
+With the first option, a look at the policies can suggest that the measure is effectively implemented.
+The gap only shows on a closer look at the conditions, or in the logs, where those sign-ins carry the
+status **Not applied**. The second option carries the risk of locking out individual users or devices.
+
+Which one you want depends heavily on your use case and your implementation strategy. For me this has
+a parallel to the use of Quick Access: whether you want a gentle rollout, or strong controls early on.
 
 Client versions are the sharper edge. A Device platforms condition filters by platform, not by client
 version, so a Windows device carrying an older client sits inside a Windows-only policy and is blocked
