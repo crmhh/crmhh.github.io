@@ -92,15 +92,15 @@ What matters is how long ago the user last authenticated. Entra marks the token,
 and enforces it itself: when a new connection to an application is built and the last authentication is
 more than five minutes old, GSA requires a re-authentication — per application.
 
-Microsoft's Private Access page says it plainly:
-
-> This feature is triggered when a new network connection is established to the protected private
-> application. It doesn't guarantee a fresh prompt for every command, transaction, or patient record.
-
 > 💡 If you know sign-in frequency from ordinary Conditional Access, this is where Global Secure
 > Access differs. In the usual case the control is evaluated at application access. For a private
 > application, Entra only marks the token and GSA does the checking itself, when a new network
 > connection is built.
+
+Microsoft's Private Access page says it plainly:
+
+> This feature is triggered when a new network connection is established to the protected private
+> application. It doesn't guarantee a fresh prompt for every command, transaction, or patient record.
 
 Two things follow.
 
