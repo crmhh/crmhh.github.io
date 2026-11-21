@@ -135,6 +135,8 @@ EntraIdSignInEvents
 
 If you now want to group the events that belong to one prompt, `CorrelationId` is the wrong choice, because that id covers far more than the single prompt: in my tenant 84 of these rows carried only **four** values, one of them spanning four hours and several unrelated re-authentications. `RequestId` and `UniqueTokenId` would be the alternatives, but they do not help here either, since they are issued per request and every row carries its own. They are the right columns for counting and for dropping duplicate rows — I have seen the same `70046` twice under an identical `UniqueTokenId` — but they group nothing. What really helps is grouping by time: the rows of one prompt arrive within about twenty seconds, and the next prompt is at least half a minute away.
 
+This query gives one row per re-authentication, with the number of token requests it took to get through.
+
 ```kusto
 EntraIdSignInEvents
 | where Timestamp > ago(7d)
@@ -151,11 +153,9 @@ EntraIdSignInEvents
 | order by Start asc
 ```
 
-That gives one row per re-authentication, with the number of token requests it took to get through.
+> 💡 If you only have the Entra diagnostic settings rather than the Defender XDR table, use `ResultType` in `SigninLogs` — but include `AADNonInteractiveUserSignInLogs`, because the client's token requests are non-interactive and will otherwise be missing entirely.
 
-If you only have the Entra diagnostic settings rather than the Defender XDR table, use `ResultType` in `SigninLogs` — but include `AADNonInteractiveUserSignInLogs`, because the client's token requests are non-interactive and will otherwise be missing entirely.
-
-One caveat about that query, and it cost me a wrong conclusion before I noticed: **drop the error-code filter when you want to prove a negative.** The telling evidence for how this control behaves is usually a row that is *not* there, and filtering on 70043 and 70046 hides the difference between "Conditional Access evaluated this and allowed it" and "nothing ever asked for a token".
+Note that with these queries you only see prompts, and no successful sign-ins or token issuance. For debugging it often makes sense to use a much coarser filter, so that you can tell the difference between a Conditional Access policy that was not applied and a request that never happened.
 
 ```kusto
 EntraIdSignInEvents
@@ -167,7 +167,7 @@ EntraIdSignInEvents
 
 An empty stretch in that output, while connections are being opened, is the mechanism from *Token acquisition, not connections* in its most direct form.
 
-The same query answers a question the portal does not: whether Universal CAE is actually in effect. `Is CAE Token` is a readable field inside `AuthenticationProcessingDetails`, and on the Private Access application it reads **False** — so from the application an administrator would think to check, Universal CAE is invisible.
+> 💡 A side observation from looking at the logs: as with sign-in frequency, GSA goes its own way for CAE as well. The tokens for Private Access show up in `AuthenticationProcessingDetails` with `Is CAE Token` **false**, and they only carry the standard lifetime of 60 to 70 minutes — which you can see for yourself in the token reuse query against the network logs below.
 
 **Watching a token get reused.** This is the one I would start with, because it shows the mechanism from *Token acquisition, not connections* directly, with no lab setup. The Global Secure Access traffic logs carry the access token's identity and lifetime per transaction:
 
