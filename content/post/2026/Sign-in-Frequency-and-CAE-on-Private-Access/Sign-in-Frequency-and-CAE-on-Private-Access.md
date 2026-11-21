@@ -185,7 +185,7 @@ NetworkAccessTraffic
 
 In the `NetworkAccessTraffic` logs I first searched the Entra token id in the `UniqueTokenId` field — the description in the docs looks like it should be the one — and only a full text search in `EntraIdSignInEvents` brought me to the `Token3PUniqueId` field. On the Private Access rows I looked at, `UniqueTokenId` is empty. A nice additional find is that in addition to the token id there are also the `Token3PIssuedAt` and `Token3PExpiry` fields, allowing us to calculate the token lifetimes — I get up to almost 95 minutes, which is above the documented 60 to 90 minutes. My suspicion is that `Token3PIssuedAt` is not the issue time at all, but the token's not-before.
 
-The join against the sign-in log is the indication, and it runs on `Token3PUniqueId`:
+We can see an indication for that if we join the traffic log with the sign-in log over `Token3PUniqueId`:
 
 ```kusto
 NetworkAccessTraffic
@@ -250,7 +250,7 @@ One note on novelty: user risk has been in the public Universal CAE signal list 
 
 Sign-in frequency is attached to token acquisition, so it gates starting work on an application rather than the work itself, at a five-minute granularity you cannot tighten, and per application rather than per application segment. It is Windows-only, it needs the Global Secure Access client 2.34.222 or later, and it denies access below that — audit your client versions and decide the platform question before you enable anything, or the default decides it for you.
 
-Universal CAE is the one that reaches a session already in progress, at no cost to the user when nothing is wrong, and since 30 October it knows about devices too.
+Universal CAE is the one that reaches a session already in progress, without interrupting the user as long as nothing is wrong, and since 30 October it knows about devices too.
 
 So: Universal CAE as the default session-security mechanism for Global Secure Access, and sign-in every time used surgically — `Every time strict`, per application, where a fresh authentication at the start of the work is worth the interruption. An administrative jump box is the canonical case. Never as a blanket policy, and never on Quick Access, which is where DNS lives. Used where it belongs, it does exactly what it says. Microsoft's own warning still holds: prompting too often "can affect their productivity and increase the risk of users approving MFA requests they didn't initiate" — though on Private Access the five-minute window caps that for you.
 
