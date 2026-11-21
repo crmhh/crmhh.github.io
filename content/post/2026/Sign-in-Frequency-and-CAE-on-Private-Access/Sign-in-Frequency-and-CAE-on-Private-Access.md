@@ -235,7 +235,7 @@ What is new — and only for Universal CAE, which means for Global Secure Access
 
 For a solution like GSA this is far more powerful than it looks at first, because the risk for access through GSA comes from compromised devices much more than from compromised users, and it therefore pays straight into the assume breach principle of a ZTNA solution.
 
-The chain runs from Defender for Endpoint's machine risk score, through an Intune compliance policy that consumes it, into the Entra device state, and from there into CAE — without that compliance policy nothing happens. In my lab a toast in the Global Secure Access client was followed by the tunnels disconnecting **2 minutes 3 seconds** later, and revoking a user's refresh tokens produced the same effect in **2 minutes 9 seconds** — so both paths take about the same time.
+To understand the reaction to a compromised device it is important to understand how the components work together. Defender for Endpoint reports its machine risk to Intune, where the device has to be covered by a compliance policy that uses it. From there it becomes a CAE trigger. In my lab a toast in the Global Secure Access client was followed by the tunnels disconnecting **2 minutes 3 seconds** later, and revoking a user's refresh tokens produced the same effect in **2 minutes 9 seconds** — so both paths take about the same time.
 
 | ![Picture 4: the MDE to Intune to Entra chain, and where it takes effect](/post/2026/Sign-in-Frequency-and-CAE-on-Private-Access/images/device-signal-mde-chain.svg) |
 |:--:|
