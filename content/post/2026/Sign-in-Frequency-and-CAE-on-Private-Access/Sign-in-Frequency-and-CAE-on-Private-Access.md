@@ -121,6 +121,9 @@ Three things I needed while working on this are not in the documentation, so her
 **Catching a sign-in frequency event.** To evaluate the sign-ins I use `EntraIdSignInEvents`. In my environment a prompt first shows up as four events with the error code **70043** at the token endpoint, because the token refresh fails, and then with the error code **70046** at the authorize endpoint, because the client now switches to an interactive sign-in. So it is important to filter for both in our query. That is easy to miss, because the canonical AADSTS reference lists only `70043`; `70046` is documented in a different article.
 
 ```kusto
+let ErrorCodes = externaldata(code: long, Message: string)
+    ['https://raw.githubusercontent.com/f-bader/EntraID-ErrorCodes/main/EntraIDErrorCodes.json']
+    with (format='multijson');
 EntraIdSignInEvents
 | where Timestamp > ago(7d)
 | where Application startswith "ZTNA Network Access Client"
@@ -129,11 +132,13 @@ EntraIdSignInEvents
     where tostring(d.key) == "Is CAE Token"
     | project CaeToken = tostring(d.value)
   )
-| project Timestamp, AccountUpn, ResourceDisplayName, EndpointCall, ErrorCode, CaeToken, CorrelationId
+| extend code = tolong(ErrorCode)
+| join kind=leftouter ErrorCodes on code
+| project Timestamp, AccountUpn, ResourceDisplayName, EndpointCall, ErrorCode, Message, CaeToken, CorrelationId
 | order by Timestamp asc
 ```
 
-> 💡 For error codes in general, Fabian Bader maintains [a list of Entra ID error codes with their messages](https://cloudbrothers.info/en/entra-id-azure-ad-signin-errors/), published as JSON in [f-bader/EntraID-ErrorCodes](https://github.com/f-bader/EntraID-ErrorCodes), together with a KQL pattern that joins it onto your sign-in logs so the generic "Other" descriptions are replaced by readable ones. It is the fastest way to stop guessing what a code means, and it covers far more than the canonical reference does.
+> 💡 The error messages in that query do not come from the log, they come from [Fabian Bader's list of Entra ID error codes](https://cloudbrothers.info/en/entra-id-azure-ad-signin-errors/), published as JSON in [f-bader/EntraID-ErrorCodes](https://github.com/f-bader/EntraID-ErrorCodes) and joined in with those first two lines. It covers far more codes than the canonical reference does, which is why `70046` has a readable description here at all. The messages are templates, so the placeholders `{issueDate}` and `{time}` stay literal — those values are not in the log either.
 
 If you now want to group the events that belong to one prompt, `CorrelationId` is the wrong choice, because that id covers far more than the single prompt: in my tenant 84 of these rows carried only **four** values, one of them spanning four hours and several unrelated re-authentications. `RequestId` and `UniqueTokenId` would be the alternatives, but they do not help here either, since they are issued per request and every row carries its own. They are the right columns for counting and for dropping duplicate rows — I have seen the same `70046` twice under an identical `UniqueTokenId` — but they group nothing. What really helps is grouping by time: the rows of one prompt arrive within about twenty seconds, and the next prompt is at least half a minute away.
 
