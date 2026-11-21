@@ -73,6 +73,8 @@ It follows that a session already in progress is not re-evaluated, because it is
 
 In addition I learned that the authentication frequency requirement is enforced **per application**, not per application segment. A connection to a host in a different segment of the same application will not be prompted within the time window. In my lab I saw a prompt for a connection to a target in a different app 42 seconds after that authentication, while a target in the same app connected silently. This is an important point, and one more reason to publish applications granularly instead of bundling hosts into one.
 
+In my lab such a prompt needed between 25 and 29 seconds, about nine of which were the user approving.
+
 | ![Picture 2: the sign-in log beside a running session, with nothing in it](/post/2026/Sign-in-Frequency-and-CAE-on-Private-Access/images/signin-log-empty-while-session-runs.png) |
 |:--:|
 | *Picture 2: the sign-in log for the RDP session above, which ran from 16:09 to 18:32. Seven rows at the moment it was established — four refusals, the prompt, the token — and nothing for the two and a half hours it then stayed open. There is no error-code filter on that query: those are all the rows there are.* |
@@ -130,8 +132,6 @@ EntraIdSignInEvents
 | project Timestamp, AccountUpn, ResourceDisplayName, EndpointCall, ErrorCode, CaeToken, CorrelationId
 | order by Timestamp asc
 ```
-
-A gate has a constant head: four `70043` rows, then a `70046`. `LogonType` separates those two codes more reliably than the endpoint does — the `70043` rows are `nonInteractiveUser` and the `70046` is `interactiveUser`. The tail varies. Three of my gates ended in a single success, a `nonInteractiveUser` row carrying `ErrorCode 0`; a fourth ended in two, an `interactiveUser` success followed by the `nonInteractiveUser` one. Count gates on the head rather than on the success rows. End to end, from the first refused request to the connection being established, a gate cost between 25 and 29 seconds, about nine of which were the user approving.
 
 If you now want to group the events that belong to one prompt, `CorrelationId` is the wrong choice, because that id covers far more than the single prompt: in my tenant 84 of these rows carried only **four** values, one of them spanning four hours and several unrelated re-authentications. `RequestId` and `UniqueTokenId` would be the alternatives, but they do not help here either, since they are issued per request and every row carries its own. They are the right columns for counting and for dropping duplicate rows — I have seen the same `70046` twice under an identical `UniqueTokenId` — but they group nothing. What really helps is grouping by time: the rows of one prompt arrive within about twenty seconds, and the next prompt is at least half a minute away.
 
