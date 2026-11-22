@@ -258,13 +258,16 @@ If you want to test this in your environment:
 
 ## Summary
 
-Sign-in frequency is attached to token acquisition, so it gates starting work on an application rather than the work itself, at a five-minute granularity you cannot tighten, and per application rather than per application segment. It is Windows-only, it needs the Global Secure Access client 2.34.222 or later, and it denies access below that — audit your client versions and decide the platform question before you enable anything, or the default decides it for you.
+I started this post with the idea that the two features complement each other very well, that they pay into the Zero Trust principles of verify explicitly (sign-in frequency) and assume breach (CAE), and that they add to the least privilege part that application segmentation already covers well. Through the tests and the write-up that assumption was clearly confirmed for me, and the distance to classic VPN concentrators and to other ZTNA solutions that are not identity-aware keeps growing.
 
-Universal CAE is the one that reaches a session already in progress, without interrupting the user as long as nothing is wrong, and since 30 October it knows about devices too.
+The most important message of this blog post is therefore that neither of the two features replaces the other or replaces application segmentation. Sign-in frequency, for example, gets stronger the more segmented my environment is.
 
-So: Universal CAE as the default session-security mechanism for Global Secure Access, and sign-in every time used surgically — `Every time strict`, per application, where a fresh authentication at the start of the work is worth the interruption. An administrative jump box is the canonical case. Never as a blanket policy, and never on Quick Access, which is where DNS lives. Used where it belongs, it does exactly what it says. Microsoft's own warning still holds: prompting too often "can affect their productivity and increase the risk of users approving MFA requests they didn't initiate" — though on Private Access the five-minute window caps that for you.
+My recommendation for the two features is different, though:
 
-Neither control is complete on its own, and together they are the first time a Private Access session is governed per application both when it starts and while it runs.
+- CAE costs you nothing, and you want it for all of your use cases.
+- Sign-in every time you should only use where it is appropriate, and never on Quick Access, because the user experience drops noticeably — around half a minute per prompt, and Windows only — and because the fail-closed behaviour carries a risk of its own.
+
+Global Secure Access keeps moving, and it gets better over time. Both of these features depend on a minimum client version, which makes keeping the clients current more important than it used to be. That got easier in November: the Windows client now updates through Windows Update.
 
 | ![Picture 5: three ways to interrupt one access token](/post/2026/Sign-in-Frequency-and-CAE-on-Private-Access/images/sif-cae-combined.svg) |
 |:--:|
