@@ -77,7 +77,7 @@ In my lab the whole re-authentication took between 25 and 29 seconds, but that d
 
 | ![Picture 2: the sign-in log beside a running session, with nothing in it](/post/2026/Sign-in-Frequency-and-CAE-on-Private-Access/images/signin-log-empty-while-session-runs.png) |
 |:--:|
-| *Picture 2: how long a re-authentication takes.* |
+| *Picture 2: how long a re-authentication takes, and that nothing follows for the next two and a half hours.* |
 
 Sign-in frequency controls the initiation of connections, while CAE reaches into connections that already exist. This means that re-authentication is no replacement for CAE.
 
@@ -138,7 +138,7 @@ EntraIdSignInEvents
 | order by Timestamp asc
 ```
 
-> 💡 The error messages in that query do not come from the log, they come from [Fabian Bader's list of Entra ID error codes](https://cloudbrothers.info/en/entra-id-azure-ad-signin-errors/), published as JSON in [f-bader/EntraID-ErrorCodes](https://github.com/f-bader/EntraID-ErrorCodes) and joined in with those first two lines. It covers far more codes than the canonical reference does, which is why `70046` has a readable description here at all. The messages are templates, so the placeholders `{issueDate}` and `{time}` stay literal — those values are not in the log either.
+> 💡 The error messages in that query do not come from the log, they come from [Fabian Bader's list of Entra ID error codes](https://cloudbrothers.info/en/entra-id-azure-ad-signin-errors/), published as JSON in [f-bader/EntraID-ErrorCodes](https://github.com/f-bader/EntraID-ErrorCodes) and joined in with those first two lines. The messages are templates, so the placeholders `{issueDate}` and `{time}` stay literal — those values are not in the log either.
 
 If you now want to group the events that belong to one prompt, `CorrelationId` is the wrong choice, because that id covers far more than the single prompt: in my tenant 84 of these rows carried only **four** values, one of them spanning four hours and several unrelated re-authentications. `RequestId` and `UniqueTokenId` would be the alternatives, but they do not help here either, since they are issued per request and every row carries its own. They are the right columns for counting and for dropping duplicate rows — I have seen the same `70046` twice under an identical `UniqueTokenId` — but they group nothing. What really helps is grouping by time: the rows of one prompt arrive within about twenty seconds, and the next prompt is at least half a minute away.
 
