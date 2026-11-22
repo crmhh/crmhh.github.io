@@ -43,7 +43,7 @@ The next sections are about sign-in frequency; Universal CAE gets its own sectio
 
 ## Every time strict and the five-minute window
 
-At the same time as the GSA support for sign-in frequency every time, a new control also arrived in Conditional Access: **Every time strict (preview)**. Microsoft's configuration guide is very clear and direct about this control:
+At the same time as the GSA support for sign-in frequency every time, a new control also arrived in Conditional Access: **Every time strict (preview)**. Microsoft's [configuration guide](https://learn.microsoft.com/entra/global-secure-access/how-to-configure-sign-in-every-time) is very clear and direct about this control:
 
 > Select **Every time strict (preview)**. The **Every time** option does not apply to Global Secure Access private applications.
 
@@ -67,11 +67,11 @@ What matters is how long ago the user last authenticated. Entra marks the token,
 
 > 💡 If you know sign-in frequency from ordinary Conditional Access, this is where Global Secure Access differs. In the usual case the control is evaluated at application access. For a private application, Entra only marks the token and GSA does the checking itself, when a new network connection is built.
 
-Microsoft's Private Access page says it plainly:
+The [configuration guide](https://learn.microsoft.com/entra/global-secure-access/how-to-configure-sign-in-every-time) says it plainly:
 
 > This feature is triggered when a new network connection is established to the protected private application. It doesn't guarantee a fresh prompt for every command, transaction, or patient record.
 
-It follows that a session already in progress is not re-evaluated, because it is simply not a new connection. Microsoft's configuration guide also gives us a hint about this when it tells us to ensure that all connections are closed in order to test the five-minute window: *"ensure that the application process which initiated the connection is completely closed (this ensures that the network flow is terminated)"*. I measured this against the shipped control: an established RDP session stayed up for **more than two hours** — more than twenty times the length of the window — without any prompts.
+It follows that a session already in progress is not re-evaluated, because it is simply not a new connection. Microsoft's [configuration guide](https://learn.microsoft.com/entra/global-secure-access/how-to-configure-sign-in-every-time) also gives us a hint about this when it tells us to ensure that all connections are closed in order to test the five-minute window: *"ensure that the application process which initiated the connection is completely closed (this ensures that the network flow is terminated)"*. I measured this against the shipped control: an established RDP session stayed up for **more than two hours** — more than twenty times the length of the window — without any prompts.
 
 In addition I learned that the authentication frequency requirement is enforced **per application**, not per application segment. A connection to a host in a different segment of the same application will not be prompted within the time window. In my lab I saw a prompt for a connection to a target in a different app 42 seconds after that authentication, while a target in the same app connected silently. This is an important point, and one more reason to publish applications granularly instead of bundling hosts into one.
 
@@ -87,7 +87,7 @@ Sign-in frequency controls the initiation of connections, while CAE reaches into
 |:--:|
 | *Picture 3: the impact of sign-in frequency on new and existing sessions.* |
 
-Microsoft now documents one more consequence:
+Microsoft [now documents](https://learn.microsoft.com/entra/global-secure-access/how-to-configure-sign-in-every-time) one more consequence:
 
 > Windows devices joined to an on-premises domain periodically check in with a domain controller, which may trigger a sign in frequency related authentication prompt without an explicit user action.
 
@@ -95,9 +95,9 @@ Background traffic raising an authentication prompt is exactly the effect I desc
 
 ## Supported clients, and what happens to the others
 
-At the moment, sign-in every time on GSA is only available for Windows clients from version **2.34.222** on. Older Windows clients and all other systems are blocked when the control is enforced for them. So it is important to decide which behaviour you want for those systems, and to exclude break-glass accounts, for example.
+At the moment, sign-in every time on GSA is only available for Windows clients from version [**2.34.222**](https://learn.microsoft.com/entra/global-secure-access/concept-private-access-sign-in-every-time) on. Older Windows clients and all other systems are blocked when the control is enforced for them. So it is important to decide which behaviour you want for those systems, and to exclude break-glass accounts, for example.
 
-The key to adjusting that behaviour is the **Device platforms** condition, and we have these two options:
+The key to adjusting that behaviour is the [**Device platforms** condition](https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-conditions#device-platforms), and we have these two options:
 
 | Approach | What you get |
 |---|---|
@@ -114,13 +114,13 @@ Both variants share a risk that is not entirely obvious, but very relevant in pr
 
 To prepare the implementation, Microsoft recommends Report-only mode in Conditional Access and an evaluation of the traffic logs, for which I have queries below. I am sceptical about the first one, since Report-only tells you which users a policy would hit, not which client version they are running.
 
-Interestingly, Universal CAE has the same version dependency and resolves it as a fail-open: it needs the Windows client **1.8.239.0 or later**, and on other platforms it simply *"uses regular access tokens"*.
+Interestingly, Universal CAE has the same version dependency and resolves it as a fail-open: it needs the Windows client **1.8.239.0 or later**, and on other platforms it simply *"[uses regular access tokens](https://learn.microsoft.com/entra/global-secure-access/reference-current-known-limitations)"*.
 
 ## Seeing it in your own tenant
 
 In this section I collected a few examples and insights from the logs that seem useful to me and might help you.
 
-**Catching a sign-in frequency event.** To evaluate the sign-ins I use `EntraIdSignInEvents`. In my environment a prompt first shows up as four events with the error code **70043** at the token endpoint, because the token refresh fails, and then with the error code **70046** at the authorize endpoint, because the client now switches to an interactive sign-in. So it is important to filter for both in our query. That is easy to miss, because the canonical AADSTS reference lists only `70043`; `70046` is documented in a different article.
+**Catching a sign-in frequency event.** To evaluate the sign-ins I use `EntraIdSignInEvents`. In my environment a prompt first shows up as four events with the error code **70043** at the token endpoint, because the token refresh fails, and then with the error code **70046** at the authorize endpoint, because the client now switches to an interactive sign-in. So it is important to filter for both in our query. That is easy to miss, because the [canonical AADSTS reference](https://learn.microsoft.com/entra/identity-platform/reference-error-codes) lists only `70043`. For `70046` the only description Microsoft publishes is the one the error lookup service returns for [`login.microsoftonline.com/error?code=70046`](https://login.microsoftonline.com/error?code=70046).
 
 ```kusto
 let ErrorCodes = externaldata(code: long, Message: string)
@@ -209,7 +209,7 @@ NetworkAccessTraffic
 
 In my lab the matched sign-ins were exactly five minutes after `Token3PIssuedAt`. To be honest, I only noticed that because the timestamps did not match while I was searching for the right token id. Subtract those five minutes and the token lifetime lands exactly in the expected 60 to 90 minutes.
 
-**Auditing client versions before you enable anything.** The configuration guide tells you to use the Global Secure Access traffic logs to validate which client versions your users are running. The quickest way there is the **Clients Activity and Status** workbook under **Global Secure Access > Monitor > Workbooks**, whose *Active Clients* tab lists every client with its **Agent Version**. That is a good first overview, but for a rollout I want the counts rather than the rows:
+**Auditing client versions before you enable anything.** The configuration guide tells you to use the Global Secure Access traffic logs to validate which client versions your users are running. The quickest way there is the **Clients Activity and Status** [workbook](https://learn.microsoft.com/entra/global-secure-access/how-to-use-workbooks) under **Global Secure Access > Monitor > Workbooks**, whose *Active Clients* tab lists every client with its **Agent Version**. That is a good first overview, but for a rollout I want the counts rather than the rows:
 
 ```kusto
 NetworkAccessTraffic
@@ -220,7 +220,7 @@ NetworkAccessTraffic
 | order by AgentVersion asc
 ```
 
-`AgentVersion` is documented only as "the version of the agent connecting", among fields that otherwise deal with AI agents — it is the client version, and it matched my installed build. Since this only shows the clients that are connecting, the software inventory of Defender for Endpoint is a very good option as well:
+`AgentVersion` is [documented](https://learn.microsoft.com/azure/azure-monitor/reference/tables/networkaccesstraffic) only as "the version of the agent connecting", among fields that otherwise deal with AI agents — it is the client version, and it matched my installed build. Since this only shows the clients that are connecting, the software inventory of Defender for Endpoint is a very good option as well:
 
 ```kusto
 DeviceTvmSoftwareInventory
@@ -273,7 +273,7 @@ My recommendation for the two features is different, though:
 - CAE costs you nothing, and you want it for all of your use cases.
 - Sign-in every time you should only use where it is appropriate, and never on Quick Access, because the user experience drops noticeably — around half a minute per prompt, and Windows only — and because the fail-closed behaviour carries a risk of its own.
 
-Global Secure Access keeps moving, and it gets better over time. Both of these features depend on a minimum client version, which makes keeping the clients current more important than it used to be. That got easier in November: the Windows client now updates through Windows Update.
+Global Secure Access keeps moving, and it gets better over time. Both of these features depend on a minimum client version, which makes keeping the clients current more important than it used to be. That got easier in November: the Windows client now [updates through Windows Update](https://learn.microsoft.com/entra/global-secure-access/reference-windows-client-release-history).
 
 ## Attribution and References
 
@@ -286,7 +286,10 @@ Global Secure Access keeps moving, and it gets better over time. Both of these f
 - [Microsoft Learn: Universal Continuous Access Evaluation](https://learn.microsoft.com/entra/global-secure-access/concept-universal-continuous-access-evaluation)
 - [Microsoft Learn: Known limitations for Global Secure Access](https://learn.microsoft.com/entra/global-secure-access/reference-current-known-limitations)
 - [Microsoft Learn: Conditional Access device platform conditions](https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-conditions#device-platforms)
+- [Microsoft Learn: Global Secure Access workbooks](https://learn.microsoft.com/entra/global-secure-access/how-to-use-workbooks) — where the **Clients Activity and Status** workbook lives
+- [Microsoft Learn: Global Secure Access client for Windows release notes](https://learn.microsoft.com/entra/global-secure-access/reference-windows-client-release-history) — client versions, and the Windows Update rollout
 - [Microsoft Learn: NetworkAccessTraffic table reference](https://learn.microsoft.com/azure/azure-monitor/reference/tables/networkaccesstraffic) — the traffic-log columns used in the queries above
+- [Microsoft Learn: Microsoft Entra authentication and authorization error codes](https://learn.microsoft.com/entra/identity-platform/reference-error-codes) — the canonical AADSTS list, and the [error lookup service](https://login.microsoftonline.com/error?code=70046) it points to
 - [Fabian Bader: Other Entra ID / Azure AD SignIn errors](https://cloudbrothers.info/en/entra-id-azure-ad-signin-errors/) and [f-bader/EntraID-ErrorCodes](https://github.com/f-bader/EntraID-ErrorCodes)
 - [Chris Brumm: When DNS Lookups Trigger MFA (2026)](https://chris-brumm.com/2026/07/When-DNS-Lookups-Trigger-MFA/)
 - [Chris Brumm: Private DNS Suffix and Segment Hygiene (2026)](https://chris-brumm.com/2026/08/Private-DNS-Suffix-and-Segment-Hygiene/)
