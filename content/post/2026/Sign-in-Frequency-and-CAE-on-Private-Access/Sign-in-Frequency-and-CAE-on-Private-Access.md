@@ -166,7 +166,7 @@ EntraIdSignInEvents
 | order by Start asc
 ```
 
-> 💡 If you only have the Entra diagnostic settings rather than the Defender XDR table, use `ResultType` in `SigninLogs` — but include `AADNonInteractiveUserSignInLogs`, because the client's token requests are non-interactive and will otherwise be missing entirely.
+> 💡 If you can't use the Defender XDR table, use `ResultType` in `SigninLogs` and `AADNonInteractiveUserSignInLogs`, because a big part of the communication is non-interactive and can only be seen there.
 
 Note that with these queries you only see prompts, and no successful sign-ins or token issuance. For debugging it often makes sense to use a much coarser filter, so that you can tell the difference between a Conditional Access policy that was not applied and a request that never happened.
 
