@@ -77,13 +77,13 @@ In my lab the whole re-authentication took between 25 and 29 seconds, but that d
 
 | ![Picture 2: the sign-in log beside a running session, with nothing in it](/post/2026/Sign-in-Frequency-and-CAE-on-Private-Access/images/signin-log-empty-while-session-runs.png) |
 |:--:|
-| *Picture 2: the sign-in log for the RDP session above, which ran from 16:09 to 18:32. Seven rows at the moment it was established — four refusals, the prompt, the token — and nothing for the two and a half hours it then stayed open. There is no error-code filter on that query: those are all the rows there are.* |
+| *Picture 2: how long a re-authentication takes.* |
 
 Sign-in frequency controls the initiation of connections, while CAE reaches into connections that already exist. This means that re-authentication is no replacement for CAE.
 
 | ![Picture 3: what sign-in frequency reaches on an RDP session, and what it does not](/post/2026/Sign-in-Frequency-and-CAE-on-Private-Access/images/rdp-session-sif-vs-cae.svg) |
 |:--:|
-| *Picture 3: an admin session to a domain controller. New connections are gated, at most once every five minutes and per application. The session already running is never checked by sign-in frequency, and until October no device signal could end it either.* |
+| *Picture 3: the impact of sign-in frequency on new and existing sessions.* |
 
 Microsoft now documents one more consequence:
 
@@ -258,9 +258,9 @@ If you want to test this in your environment:
 
 ## Summary
 
-| ![Picture 5: three ways to interrupt one access token](/post/2026/Sign-in-Frequency-and-CAE-on-Private-Access/images/sif-cae-combined.svg) |
+| ![Picture 5: sign-in frequency and CAE side by side](/post/2026/Sign-in-Frequency-and-CAE-on-Private-Access/images/sif-cae-combined.svg) |
 |:--:|
-| *Picture 5: three ways to end one access token: the clock, an identity event, and the device. In the lower two panels the policy and the compliance state are the same. What changed is where it takes effect.* |
+| *Picture 5: summary overview of sign-in frequency and CAE.* |
 
 I started this post with the idea that the two features complement each other very well, that they pay into the Zero Trust principles of verify explicitly (sign-in frequency) and assume breach (CAE), and that they add to the least privilege part that application segmentation already covers well. Through the tests and the write-up that assumption was clearly confirmed for me, and the distance to classic VPN concentrators and to other ZTNA solutions that are not identity-aware keeps growing.
 
