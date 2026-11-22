@@ -235,19 +235,20 @@ What is new — and only for Universal CAE, which means for Global Secure Access
 
 For a solution like GSA this is far more powerful than it looks at first, because the risk for access through GSA comes from compromised devices much more than from compromised users, and it therefore pays straight into the assume breach principle of a ZTNA solution.
 
-To understand the reaction to a compromised device it is important to understand how the components work together. Defender for Endpoint reports its machine risk to Intune, where the device has to be covered by a compliance policy that uses it. From there it becomes a CAE trigger. And it stays one: as long as the alert in Defender for Endpoint is not resolved, the device stays non-compliant, so no new connection is possible either. When the alerts are resolved, by Defender for Endpoint itself or by a SOC analyst, the machine risk drops again, the device becomes compliant again, and Global Secure Access allows connections again.
+To understand the reaction to a compromised device it is important to understand how the components work together. Defender for Endpoint reports its machine risk to Intune, where the device has to be covered by a compliance policy that uses it. From there it becomes a CAE trigger. And it stays one: as long as the alert in Defender for Endpoint is not resolved, the device stays non-compliant, so no new connection is possible either. When the alerts are resolved, by Defender for Endpoint itself or by a SOC analyst, the machine risk drops, the device becomes compliant again, and Global Secure Access allows connections.
 
 | ![Picture 4: the MDE to Intune to Entra chain, and where it takes effect](/post/2026/Sign-in-Frequency-and-CAE-on-Private-Access/images/device-signal-mde-chain.svg) |
 |:--:|
 | *Picture 4: the detection chain has worked for years. What changed in October is that its result reaches a session that is already running.* |
 
-The demo below runs that chain end to end. The trigger is a custom detection rule rather than a test file, so nothing is simulated: Defender for Endpoint raises the machine risk, the Intune compliance policy consumes it, the device state changes in Entra, and the Global Secure Access client loses its tunnels. What is worth watching is the gap between the client's notification and the tunnels actually going down — the session keeps working across it.
+Let's have a look at how this looks in a demo. To trigger the whole chain I prepared a "ClickFix-like" near-real-time custom detection in Defender XDR. The PowerShell command it looks for is harmless and the detection is there for demo purposes only.
+
+If you want to test this in your environment:
+
+- it only works for devices with a registered owner, which is not always the case, especially with Hybrid-joined devices.
+- a Conditional Access policy enforcing device compliance has to be in effect, otherwise there will be a silent reconnect.
 
 {{< video "https://github.com/crmhh/crmhh.github.io/raw/refs/heads/main/content/post/2026/Sign-in-Frequency-and-CAE-on-Private-Access/videos/CAE-DeviceRisk.mp4" >}}
-
-Two caveats worth knowing. A device with no registered owner does not get device-compliance revocation — that is a documented limitation and it will catch some Hybrid-joined estates. And Microsoft states that the signals are meant to be used together with the corresponding Conditional Access policy; without one, the re-authentication is silent and there is nothing to act on.
-
-One note on novelty: user risk has been in the public Universal CAE signal list since the December 2024 state of the documentation, so of the "new signals" only the device one is genuinely new.
 
 > 💡 The known-limitations page — edited two days *after* this feature shipped — still says Conditional Access policies for Private Access traffic are not supported. Its account of the CAE disconnect, three prompts and a six-minute grace period, reads like a contradiction of the concept page's two minutes. Both are right: **the two minutes are per channel.** On a client with the Private Access and Microsoft 365 profiles connected, a token revoke produced three prompts, at 1:18, 3:13 and 5:17 after the trigger. Across runs I measured that step three times — 1:54, 2:04, 1:48 — so the disconnect stretches with the number of traffic forwarding profiles you run, which is the part neither page states. Which prompt belongs to which channel I could not establish, so the count is a count and not an inventory.
 
