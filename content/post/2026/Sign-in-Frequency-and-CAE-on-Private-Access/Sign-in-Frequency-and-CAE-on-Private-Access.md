@@ -250,7 +250,11 @@ If you want to test this in your environment:
 
 {{< video "https://github.com/crmhh/crmhh.github.io/raw/refs/heads/main/content/post/2026/Sign-in-Frequency-and-CAE-on-Private-Access/videos/CAE-DeviceRisk.mp4" >}}
 
-> 💡 The known-limitations page — edited two days *after* this feature shipped — still says Conditional Access policies for Private Access traffic are not supported. Its account of the CAE disconnect, three prompts and a six-minute grace period, reads like a contradiction of the concept page's two minutes. Both are right: **the two minutes are per channel.** On a client with the Private Access and Microsoft 365 profiles connected, a token revoke produced three prompts, at 1:18, 3:13 and 5:17 after the trigger. Across runs I measured that step three times — 1:54, 2:04, 1:48 — so the disconnect stretches with the number of traffic forwarding profiles you run, which is the part neither page states. Which prompt belongs to which channel I could not establish, so the count is a count and not an inventory.
+> 💡 One thing was not really clear to me from its first introduction, and I stumbled over it again while examining this new feature: which time and how many prompts can I expect, and why does it vary?
+>
+> The documentation looked confusing to me as well, since the concept page says it takes two minutes and the known-limitations page says three prompts and up to a six-minute grace period.
+>
+> After doing some more tests I figured out that both are right, because the grace period is per channel (including the Entra channel). In my lab I saw on a client with connected Private Access and Microsoft 365 profiles three prompts, at 1:18, 3:13 and 5:17 after the trigger, so the disconnect takes longer the more traffic forwarding profiles you run. I can't tell which prompt belongs to which channel.
 
 ## Summary
 
