@@ -245,7 +245,7 @@ To understand the reaction to a compromised device it is important to understand
 
 | ![Picture 4: the MDE to Intune to Entra chain, and where it takes effect](/post/2026/Sign-in-Frequency-and-CAE-on-Private-Access/images/device-signal-mde-chain.svg) |
 |:--:|
-| *Picture 4: the detection chain has worked for years. What changed in October is that its result reaches a session that is already running.* |
+| *Picture 4: the MDE to Intune to Entra chain, and where it takes effect.* |
 
 Let's have a look at how this looks in a demo. To trigger the whole chain I prepared a "ClickFix-like" near-real-time custom detection in Defender XDR. The PowerShell command it looks for is harmless and the detection is there for demo purposes only.
 
