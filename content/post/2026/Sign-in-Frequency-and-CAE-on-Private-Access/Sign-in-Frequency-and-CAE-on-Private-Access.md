@@ -95,7 +95,7 @@ Microsoft [now documents](https://learn.microsoft.com/entra/global-secure-access
 
 > Windows devices joined to an on-premises domain periodically check in with a domain controller, which may trigger a sign in frequency related authentication prompt without an explicit user action.
 
-Background traffic raising an authentication prompt is exactly the effect I described in [the DNS posts](https://chris-brumm.com/2026/08/Private-DNS-Suffix-and-Segment-Hygiene/), and Microsoft now gives it as a reason to prefer per-app segmentation over a broad Quick Access configuration. On Quick Access the control also applies to name resolution.
+That is Microsoft's own argument for [per-app segmentation](https://chris-brumm.com/2026/08/Private-DNS-Suffix-and-Segment-Hygiene/) instead of a broad Quick Access configuration. On Quick Access the control also applies to name resolution.
 
 ## Supported clients, and what happens to the others
 
