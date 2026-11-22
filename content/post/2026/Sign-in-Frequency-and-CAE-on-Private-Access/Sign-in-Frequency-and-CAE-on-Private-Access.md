@@ -39,6 +39,8 @@ Both features are tied to that token:
 |:--:|
 | *Picture 1: the same access token, checked at two different moments.* |
 
+The next sections are about sign-in frequency; Universal CAE gets its own section further down.
+
 ## Every time strict and the five-minute window
 
 At the same time as the GSA support for sign-in frequency every time, a new control also arrived in Conditional Access: **Every time strict (preview)**. Microsoft's configuration guide is very clear and direct about this control:
@@ -49,11 +51,11 @@ Since the documentation does not clearly specify how an existing **Every time** 
 
 `Every time strict` is a new control that can be used independently of GSA. Microsoft lists as examples of the intended use cases applications that require a completely new authentication every time sensitive data is accessed, like electronic prescriptions or payment authorizations. They also explicitly point out that this feature shouldn't be used across the board, but only for selected apps. Office 365 applications are specifically cited here as a counterexample.
 
-However, there is one detail that you'll only notice if you compare the "Conditional Access" page with the "Global Secure Access" page: the check itself has a valid window of **ten seconds**; "Private Access" has a **five-minute window for re-authentication** per application. **In plain terms, this means that with GSA we only get the five-minute window.**
+However, there is one detail that you'll only notice if you compare the "Conditional Access" page with the "Global Secure Access" page: the control itself checks whether at least **ten seconds** have passed since the last authentication, while Global Secure Access session management uses a **five-minute reauthentication window** per application. **In plain terms, this means that with GSA we only get the five-minute window.**
 
 Microsoft has documented this example: a user authenticates at 09:01:15, closes the terminal at 09:01:55, reopens it at 09:03:45 and is *not* prompted. At 09:10:34 they are, because more than five minutes have passed since 09:01:15. Note that the relevant timestamps are from the sign-in instead of the connection.
 
-From the observations in my lab I can confirm that there were prompts for connections opened a little over five minutes after the sign-in, logged with the error `70043` — but no prompts and no log entries in Entra at all for connections opened inside the five-minute window. GSA is evidently checking this time by itself, without consulting Entra.
+From the observations in my lab I can confirm that there were prompts for connections opened a little over five minutes after the sign-in, logged with the error `70043` — but no prompts and no log entries in Entra at all for connections opened inside the five-minute window. GSA is evidently checking this time by itself, without asking Entra at that moment.
 
 > 💡 The older session-lifetime article still lists "Microsoft Entra Private Access doesn't support setting sign-in frequency to every time" under Known issues. Unfortunately, Microsoft has published for this a separate documentation page instead of fixing the first one, so now both exist side by side, and there is a risk of ending up on the wrong page.
 
