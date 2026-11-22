@@ -23,7 +23,7 @@ In this blog post I want to look at why these features matter and how the two wo
 
 ## Two controls on one access token
 
-In Private Access, access to a private application needs an access token. That is also why [a DNS lookup can trigger an MFA prompt](https://chris-brumm.com/2026/07/When-DNS-Lookups-Trigger-MFA/) — name resolution through the private DNS path needs a token just like a TCP connection does.
+In Private Access, access to a private application needs an access token. That is also why [a DNS lookup can trigger an MFA prompt](https://chris-brumm.com/2026/07/When-DNS-Lookups-Trigger-MFA/).
 
 Both features are tied to that token:
 
@@ -65,7 +65,7 @@ This part was the most instructive for me, and I was on the wrong track for quit
 
 What matters is how long ago the user last authenticated. Entra marks the token, GSA reads that value and enforces it itself: when a new connection to an application is built and the last authentication is more than five minutes old, GSA requires a re-authentication — per application.
 
-> 💡 If you know sign-in frequency from ordinary Conditional Access, this is where Global Secure Access differs. In the usual case the control is evaluated at application access. For a private application, Entra only marks the token and GSA does the checking itself, when a new network connection is built.
+> 💡 Compared to other use cases in Conditional Access, GSA handles the enforcement of sign-in frequency differently, since GSA is not obtaining a fresh access token for new connections in an app it already has a token for. Instead of this, GSA is checking the token that Entra marked.
 
 The [configuration guide](https://learn.microsoft.com/entra/global-secure-access/how-to-configure-sign-in-every-time) says it plainly:
 
