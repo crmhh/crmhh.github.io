@@ -258,6 +258,10 @@ If you want to test this in your environment:
 
 ## Summary
 
+| ![Picture 5: three ways to interrupt one access token](/post/2026/Sign-in-Frequency-and-CAE-on-Private-Access/images/sif-cae-combined.svg) |
+|:--:|
+| *Picture 5: three ways to end one access token: the clock, an identity event, and the device. In the lower two panels the policy and the compliance state are the same. What changed is where it takes effect.* |
+
 I started this post with the idea that the two features complement each other very well, that they pay into the Zero Trust principles of verify explicitly (sign-in frequency) and assume breach (CAE), and that they add to the least privilege part that application segmentation already covers well. Through the tests and the write-up that assumption was clearly confirmed for me, and the distance to classic VPN concentrators and to other ZTNA solutions that are not identity-aware keeps growing.
 
 The most important message of this blog post is therefore that neither of the two features replaces the other or replaces application segmentation. Sign-in frequency, for example, gets stronger the more segmented my environment is.
@@ -268,10 +272,6 @@ My recommendation for the two features is different, though:
 - Sign-in every time you should only use where it is appropriate, and never on Quick Access, because the user experience drops noticeably — around half a minute per prompt, and Windows only — and because the fail-closed behaviour carries a risk of its own.
 
 Global Secure Access keeps moving, and it gets better over time. Both of these features depend on a minimum client version, which makes keeping the clients current more important than it used to be. That got easier in November: the Windows client now updates through Windows Update.
-
-| ![Picture 5: three ways to interrupt one access token](/post/2026/Sign-in-Frequency-and-CAE-on-Private-Access/images/sif-cae-combined.svg) |
-|:--:|
-| *Picture 5: one access token and three ways it stops being good: the clock, an identity event, and — since October — the device. The bottom two panels are the same policy and the same compliance state; what changed is where it takes effect.* |
 
 ## Attribution and References
 
