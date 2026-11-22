@@ -116,7 +116,7 @@ Interestingly, Universal CAE has the same version dependency and resolves it as 
 
 ## Seeing it in your own tenant
 
-Three things I needed while working on this are not in the documentation, so here they are.
+In this section I collected a few examples and insights from the logs that seem useful to me and might help you.
 
 **Catching a sign-in frequency event.** To evaluate the sign-ins I use `EntraIdSignInEvents`. In my environment a prompt first shows up as four events with the error code **70043** at the token endpoint, because the token refresh fails, and then with the error code **70046** at the authorize endpoint, because the client now switches to an interactive sign-in. So it is important to filter for both in our query. That is easy to miss, because the canonical AADSTS reference lists only `70043`; `70046` is documented in a different article.
 
