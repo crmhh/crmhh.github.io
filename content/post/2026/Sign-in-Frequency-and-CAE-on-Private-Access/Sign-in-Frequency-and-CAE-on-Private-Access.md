@@ -71,6 +71,10 @@ The [configuration guide](https://learn.microsoft.com/entra/global-secure-access
 
 > This feature is triggered when a new network connection is established to the protected private application. It doesn't guarantee a fresh prompt for every command, transaction, or patient record.
 
+The [Conditional Access page](https://learn.microsoft.com/entra/identity/conditional-access/concept-session-lifetime) says it from the other side:
+
+> Global Secure Access application session management uses a **five-minute reauthentication window**.
+
 It follows that a session already in progress is not re-evaluated, because it is simply not a new connection. Microsoft's [configuration guide](https://learn.microsoft.com/entra/global-secure-access/how-to-configure-sign-in-every-time) also gives us a hint about this when it tells us to ensure that all connections are closed in order to test the five-minute window: *"ensure that the application process which initiated the connection is completely closed (this ensures that the network flow is terminated)"*. I measured this against the shipped control: an established RDP session stayed up for **more than two hours** — more than twenty times the length of the window — without any prompts.
 
 In addition I learned that the authentication frequency requirement is enforced **per application**, not per application segment. A connection to a host in a different segment of the same application will not be prompted within the time window. In my lab I saw a prompt for a connection to a target in a different app 42 seconds after that authentication, while a target in the same app connected silently. This is an important point, and one more reason to publish applications granularly instead of bundling hosts into one.
