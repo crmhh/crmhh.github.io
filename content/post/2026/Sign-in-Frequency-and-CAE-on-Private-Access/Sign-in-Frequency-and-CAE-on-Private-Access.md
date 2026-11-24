@@ -249,10 +249,7 @@ To understand the reaction to a compromised device it is important to understand
 
 Let's have a look at how this looks in a demo. To trigger the whole chain I prepared a "ClickFix-like" near-real-time custom detection in Defender XDR. The PowerShell command it looks for is harmless and the detection is there for demo purposes only.
 
-If you want to test this in your environment:
-
-- it only works for devices with a registered owner, which is not always the case, especially with Hybrid-joined devices.
-- a Conditional Access policy enforcing device compliance has to be in effect, otherwise there will be a silent reconnect.
+If you want to test this in your environment, a Conditional Access policy enforcing device compliance has to be in effect, otherwise there will be a silent reconnect.
 
 {{< video "https://github.com/crmhh/crmhh.github.io/raw/refs/heads/main/content/post/2026/Sign-in-Frequency-and-CAE-on-Private-Access/videos/CAE-DeviceRisk.mp4" >}}
 
