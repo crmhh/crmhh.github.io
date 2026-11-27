@@ -249,7 +249,7 @@ To understand the reaction to a compromised device it is important to understand
 
 Let's have a look at how this looks in a demo. To trigger the whole chain I prepared a "ClickFix-like" near-real-time custom detection in Defender XDR. The PowerShell command it looks for is harmless and the detection is there for demo purposes only.
 
-If you want to test this in your environment, a Conditional Access policy enforcing device compliance has to be in effect, otherwise there will be a silent reconnect.
+This part is essential and easy to miss: the device signal only has an effect if a Conditional Access policy requires a compliant device for the private applications. Without such a policy the client re-authenticates silently, and there is no mechanism to act on the event — the same is true for the user risk signal. The signals that invalidate a session by themselves, such as a disabled account, a password reset or revoked refresh tokens, need no special configuration, as long as CAE is not disabled in your tenant.
 
 {{< video "https://github.com/crmhh/crmhh.github.io/raw/refs/heads/main/content/post/2026/Sign-in-Frequency-and-CAE-on-Private-Access/videos/CAE-DeviceRisk.mp4" >}}
 
@@ -271,7 +271,7 @@ The most important message of this blog post is therefore that neither of the tw
 
 My recommendation for the two features is different, though:
 
-- CAE costs you nothing, and you want it for all of your use cases.
+- CAE costs you nothing, and you want it for all of your use cases. For the device signals make sure that your Private Access applications are covered by a Conditional Access policy requiring a compliant device, otherwise the signal has no effect.
 - Sign-in every time you should only use where it is appropriate, and never on Quick Access, because the user experience drops noticeably — around half a minute per prompt, and Windows only — and because the fail-closed behaviour carries a risk of its own.
 
 Global Secure Access keeps moving, and it gets better over time. Both of these features depend on a minimum client version, which makes keeping the clients current more important than it used to be. That got easier in November: the Windows client now [updates through Windows Update](https://learn.microsoft.com/entra/global-secure-access/reference-windows-client-release-history).
