@@ -1,6 +1,6 @@
 ---
 layout:     post
-title:      "Next Steps Toward ZTNA — Sign-in Frequency Every Time and Universal CAE Device Signals"
+title:      "Controlling Private Access Sessions: Sign-in Frequency and Universal CAE"
 subtitle:   "What each of them improves, how they divide the work, and why Private Access needs both."
 date:       2099-01-01
 draft:      true
