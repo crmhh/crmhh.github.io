@@ -120,7 +120,7 @@ To prepare the implementation, Microsoft recommends Report-only mode in Conditio
 
 Interestingly, Universal CAE has the same version dependency and resolves it as a fail-open: it needs the Windows client **1.8.239.0 or later**, and on other platforms it simply *"[uses regular access tokens](https://learn.microsoft.com/entra/global-secure-access/reference-current-known-limitations)"*.
 
-Both features make it worth keeping the clients current, and that is easier than it used to be: since the November release the Windows client can update itself through [Windows Update](https://learn.microsoft.com/entra/global-secure-access/reference-windows-client-release-history), as long as it already runs **2.31.125** (x64) or **2.32.294** (Arm64). Older clients still need one manual update to get there, and the mechanism can be switched off per device.
+For both features, it makes perfect sense to keep the clients up to date, and that's now much easier than it used to be: Since its release in November, the Windows client can update itself via [Windows Update](https://learn.microsoft.com/entra/global-secure-access/reference-windows-client-release-history), provided it is already running version **2.31.125** (x64) or **2.32.294** (Arm64). Older clients still require a manual update to reach this version, and the mechanism can be disabled on a per-device basis.
 
 ## Seeing it in your own tenant
 
