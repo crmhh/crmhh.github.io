@@ -95,6 +95,8 @@ Microsoft [now documents](https://learn.microsoft.com/entra/global-secure-access
 
 That is Microsoft's own argument for [per-app segmentation](https://chris-brumm.com/2026/08/Private-DNS-Suffix-and-Segment-Hygiene/) instead of a broad Quick Access configuration. On Quick Access the control also applies to name resolution.
 
+The practical consequence for a hybrid environment is to publish these as two applications. The one that carries domain controller services should not get sign-in every time, because the periodic check-ins of every domain-joined Windows device run through it. The administrative access to a domain controller, RDP for example, can be its own application, and there the control fits well — the administrator gets the prompt, and nobody else notices.
+
 ## Supported clients, and what happens to the others
 
 At the moment, sign-in every time on GSA is only available for Windows clients from version [**2.34.222**](https://learn.microsoft.com/entra/global-secure-access/concept-private-access-sign-in-every-time) on. Older Windows clients and all other systems are blocked when the control is enforced for them. So it is important to decide which behaviour you want for those systems, and to exclude break-glass accounts, for example.
