@@ -39,8 +39,6 @@ Both features are tied to that token:
 |:--:|
 | *Picture 1: the same access token, checked at two different moments.* |
 
-The next sections are about sign-in frequency; Universal CAE gets its own section further down.
-
 ## Every time strict and the five-minute window
 
 At the same time as the GSA support for sign-in frequency every time, a new control also arrived in Conditional Access: **Every time strict (preview)**. Microsoft's [configuration guide](https://learn.microsoft.com/entra/global-secure-access/how-to-configure-sign-in-every-time) is very clear and direct about this control:
