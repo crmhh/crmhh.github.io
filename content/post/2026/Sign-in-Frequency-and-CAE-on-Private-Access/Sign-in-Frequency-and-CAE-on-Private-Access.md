@@ -33,7 +33,7 @@ Both features are tied to that token:
 | Direction | proactive — refuses to reuse a token past an age | reactive — invalidates a token that is still within its lifetime |
 | Acts at | the creation of a **new network connection** to a specific app | token **use**, after issuance |
 | Mode | **pulled** — the time since auth is only checked at a new connection attempt | **pushed** — an event revokes the token and GSA terminates the session |
-| A network connection already established | **never checked again** — measured >2 h, no prompt | **ended** — roughly 5 to 10 minutes after the event, depending on the number of traffic forwarding profiles (see below) |
+| A network connection already established | **never checked again** — measured >2 h, no prompt | **ended** — usually below 10 minutes after the event, depending on the number of traffic forwarding profiles (see below) |
 
 | ![Picture 1: sign-in frequency and Universal CAE on the same access token](/post/2026/Sign-in-Frequency-and-CAE-on-Private-Access/images/sif-vs-cae-timeline.svg) |
 |:--:|
