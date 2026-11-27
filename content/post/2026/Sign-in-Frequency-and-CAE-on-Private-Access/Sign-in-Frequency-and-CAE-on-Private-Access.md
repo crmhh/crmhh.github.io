@@ -282,7 +282,7 @@ Global Secure Access keeps moving, and it gets better over time. Both of these f
 
 ## Attribution and References
 
-[THANKS] Thanks to … for input, discussion and proofreading — and to [Fabian Bader](https://cloudbrothers.info/) for showing me how to use a full text search properly.
+Thanks to [Alexander Pavlovsky](https://www.linkedin.com/in/alexpav/) for input, discussion and proofreading — and to [Fabian Bader](https://cloudbrothers.info/) for showing me how to use a full text search properly.
 
 - [Microsoft Learn: Microsoft Entra Private Access sign-in every time (preview)](https://learn.microsoft.com/entra/global-secure-access/concept-private-access-sign-in-every-time)
 - [Microsoft Learn: Configure sign-in every time for Microsoft Entra Private Access (preview)](https://learn.microsoft.com/entra/global-secure-access/how-to-configure-sign-in-every-time)
