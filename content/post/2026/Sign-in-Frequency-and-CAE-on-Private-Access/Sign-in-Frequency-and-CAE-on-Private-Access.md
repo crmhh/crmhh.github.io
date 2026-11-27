@@ -47,7 +47,7 @@ At the same time as the GSA support for sign-in frequency every time, a new cont
 
 Since the documentation does not clearly specify how an existing **Every time** policy affects a private application, my clear advice is to reconfigure the policy if there are any active policies in place.
 
-`Every time strict` is a new control that can be used independently of GSA. Microsoft lists as examples of the intended use cases applications that require a completely new authentication every time sensitive data is accessed, like electronic prescriptions or payment authorizations. They also explicitly point out that this feature shouldn't be used across the board, but only for selected apps. Office 365 applications are specifically cited here as a counterexample.
+`Every time strict` is a new control that can be used independently of GSA. Microsoft lists as examples of the intended use cases applications that require a completely new authentication every time sensitive data is accessed, like electronic prescriptions or payment authorizations. They also explicitly point out that this feature shouldn't be used across the board, but only for selected apps. Office 365 applications are explicitly named as unsupported.
 
 However, there is one detail that you'll only notice if you compare the "Conditional Access" page with the "Global Secure Access" page: the control itself checks whether at least **ten seconds** have passed since the last authentication, while Global Secure Access session management uses a **five-minute reauthentication window** per application. **In plain terms, this means that with GSA we only get the five-minute window.**
 
