@@ -83,7 +83,7 @@ In my lab the whole re-authentication took between 25 and 29 seconds, but that d
 |:--:|
 | *Picture 2: how long a re-authentication takes, and that nothing follows for the next two and a half hours.* |
 
-Sign-in frequency controls the initiation of connections, while CAE reaches into connections that already exist. This means that re-authentication is no replacement for CAE.
+Sign-in frequency controls the initiation of connections, while CAE reaches into connections that already exist, within minutes of the event. This means that re-authentication is no replacement for CAE.
 
 | ![Picture 3: what sign-in frequency reaches on an RDP session, and what it does not](/post/2026/Sign-in-Frequency-and-CAE-on-Private-Access/images/rdp-session-sif-vs-cae.svg) |
 |:--:|
