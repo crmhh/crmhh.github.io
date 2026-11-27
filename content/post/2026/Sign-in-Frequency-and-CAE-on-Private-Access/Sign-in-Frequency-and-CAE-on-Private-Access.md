@@ -274,6 +274,8 @@ My recommendation for the two features is different, though:
 - CAE costs you nothing, and you want it for all of your use cases. For the device signals make sure that your Private Access applications are covered by a Conditional Access policy requiring a compliant device, otherwise the signal has no effect.
 - Sign-in every time you should only use where it is appropriate, and never on Quick Access, because the user experience drops noticeably — around half a minute per prompt, and Windows only — and because the fail-closed behaviour carries a risk of its own.
 
+There is also a security argument against showing users frequent prompts. If a prompt appears with every connection, all systems look the same to the user, and the prompt becomes just another element that can be easily clicked away. When used sparingly, it retains its significance: no prompt for the line-of-business application that someone uses all day, but a prompt when they open the financial system. The user maintains the connection between their own action and the required authentication, and it is precisely this connection that ensures an unexpected prompt stands out.
+
 Global Secure Access keeps moving, and it gets better over time. Both of these features depend on a minimum client version, which makes keeping the clients current more important than it used to be. That got easier in November: the Windows client now [updates through Windows Update](https://learn.microsoft.com/entra/global-secure-access/reference-windows-client-release-history).
 
 ## Attribution and References
