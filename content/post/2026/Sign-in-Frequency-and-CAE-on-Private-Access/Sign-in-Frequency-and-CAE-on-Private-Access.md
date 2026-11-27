@@ -116,7 +116,7 @@ Which one you want depends heavily on your use case and your implementation stra
 
 Both variants share a risk that is not entirely obvious, but very relevant in practice: **outdated Windows clients**. The reason is that the Device platforms condition only distinguishes operating systems, not client versions.
 
-To prepare the implementation, Microsoft recommends Report-only mode in Conditional Access and an evaluation of the traffic logs, for which I have queries below. I am sceptical about the first one, since Report-only tells you which users a policy would hit, not which client version they are running.
+To prepare the implementation, Microsoft recommends Report-only mode in Conditional Access and an evaluation of the traffic logs, for which I have Query 6 and Query 7 below. I am sceptical about the first one, since Report-only tells you which users a policy would hit, not which client version they are running.
 
 Interestingly, Universal CAE has the same version dependency and resolves it as a fail-open: it needs the Windows client **1.8.239.0 or later**, and on other platforms it simply *"[uses regular access tokens](https://learn.microsoft.com/entra/global-secure-access/reference-current-known-limitations)"*.
 
@@ -146,6 +146,8 @@ EntraIdSignInEvents
 | order by Timestamp asc
 ```
 
+*Query 1: the prompts of the Private Access client, with the error messages joined in.*
+
 > 💡 The error messages in that query do not come from the log, they come from [Fabian Bader's list of Entra ID error codes](https://cloudbrothers.info/en/entra-id-azure-ad-signin-errors/), published as JSON in [f-bader/EntraID-ErrorCodes](https://github.com/f-bader/EntraID-ErrorCodes) and joined in with those first two lines. The messages are templates, so the placeholders `{issueDate}` and `{time}` stay literal — those values are not in the log either.
 
 If you now want to group the events that belong to one prompt, `CorrelationId` is the wrong choice, because that id covers far more than the single prompt: in my tenant 84 of these rows carried only **four** values, one of them spanning four hours and several unrelated re-authentications. `RequestId` and `UniqueTokenId` would be the alternatives, but they do not help here either, since they are issued per request and every row carries its own. They are the right columns for counting and for dropping duplicate rows — I have seen the same `70046` twice under an identical `UniqueTokenId` — but they group nothing. What really helps is grouping by time: the rows of one prompt arrive within about twenty seconds, and the next prompt is at least half a minute away.
@@ -168,6 +170,8 @@ EntraIdSignInEvents
 | order by Start asc
 ```
 
+*Query 2: one row per re-authentication, with the number of token requests it took.*
+
 > 💡 If you can't use the Defender XDR table, use `ResultType` in `SigninLogs` and `AADNonInteractiveUserSignInLogs`, because a big part of the communication is non-interactive and can only be seen there.
 
 Note that with these queries you only see prompts, and no successful sign-ins or token issuance. For debugging it often makes sense to use a much coarser filter, so that you can tell the difference between a Conditional Access policy that was not applied and a request that never happened.
@@ -180,7 +184,9 @@ EntraIdSignInEvents
 | order by Timestamp asc
 ```
 
-> 💡 A side observation from looking at the logs: as with sign-in frequency, GSA goes its own way for CAE as well. The tokens for Private Access show up in `AuthenticationProcessingDetails` with `Is CAE Token` **false**, and they carry an ordinary access token lifetime of 60 to 90 minutes instead of the long one a CAE-capable token would get. You can see that in the token reuse query against the network logs below.
+*Query 3: all sign-ins of the client, without a filter on error codes.*
+
+> 💡 A side observation from looking at the logs: as with sign-in frequency, GSA goes its own way for CAE as well. The tokens for Private Access show up in `AuthenticationProcessingDetails` with `Is CAE Token` **false**, and they carry an ordinary access token lifetime of 60 to 90 minutes instead of the long one a CAE-capable token would get. You can see that in Query 4 against the network logs below.
 
 **Watching a token get reused.** Even with sign-in frequency every time configured, one token is used for several connections — that is what the five-minute window allows. In the `NetworkAccessTraffic` logs we can see it by counting the `ConnectionId` values per `Token3PUniqueId`, as this query shows:
 
@@ -195,6 +201,8 @@ NetworkAccessTraffic
     by Token3PUniqueId, Token3PIssuedAt, Token3PExpiry
 | order by Token3PIssuedAt asc
 ```
+
+*Query 4: the tokens of one user, and how many connections each of them carried.*
 
 In the `NetworkAccessTraffic` logs I first searched the Entra token id in the `UniqueTokenId` field — the description in the docs looks like it should be the one — and only a full text search in `EntraIdSignInEvents` brought me to the `Token3PUniqueId` field. On the Private Access rows I looked at, `UniqueTokenId` is empty. A nice additional find is that in addition to the token id there are also the `Token3PIssuedAt` and `Token3PExpiry` fields, allowing us to calculate the token lifetimes — I get up to almost 95 minutes, which is above the documented 60 to 90 minutes. My suspicion is that `Token3PIssuedAt` is not the issue time at all, but the token's not-before.
 
@@ -213,6 +221,8 @@ NetworkAccessTraffic
 | order by Token3PIssuedAt asc
 ```
 
+*Query 5: the traffic log joined with the sign-in that issued the token.*
+
 In my lab the matched sign-ins were exactly five minutes after `Token3PIssuedAt`. To be honest, I only noticed that because the timestamps did not match while I was searching for the right token id. Subtract those five minutes and the token lifetime lands exactly in the expected 60 to 90 minutes.
 
 **Auditing client versions before you enable anything.** The configuration guide tells you to use the Global Secure Access traffic logs to validate which client versions your users are running. The quickest way there is the **Clients Activity and Status** [workbook](https://learn.microsoft.com/entra/global-secure-access/how-to-use-workbooks) under **Global Secure Access > Monitor > Workbooks**, whose *Active Clients* tab lists every client with its **Agent Version**. That is a good first overview, but for a rollout I want the counts rather than the rows:
@@ -226,6 +236,8 @@ NetworkAccessTraffic
 | order by AgentVersion asc
 ```
 
+*Query 6: client versions per operating system, counted.*
+
 `AgentVersion` is [documented](https://learn.microsoft.com/azure/azure-monitor/reference/tables/networkaccesstraffic) only as "the version of the agent connecting", among fields that otherwise deal with AI agents — it is the client version, and it matched my installed build. Since this only shows the clients that are connecting, the software inventory of Defender for Endpoint is a very good option as well:
 
 ```kusto
@@ -234,6 +246,8 @@ DeviceTvmSoftwareInventory
 | summarize Devices = dcount(DeviceId) by SoftwareVendor, SoftwareName, SoftwareVersion
 | order by SoftwareVersion asc
 ```
+
+*Query 7: client versions from the software inventory of Defender for Endpoint.*
 
 ## The device signal in Universal CAE
 
