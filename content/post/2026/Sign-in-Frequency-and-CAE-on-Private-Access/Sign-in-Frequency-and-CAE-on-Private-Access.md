@@ -244,7 +244,9 @@ NetworkAccessTraffic
 | order by AgentVersion asc
 ```
 
-*Query 6: client versions per operating system, counted.*
+| ![Result of Query 6: client versions per operating system](/post/2026/Sign-in-Frequency-and-CAE-on-Private-Access/images/query-6-result.png) |
+|:--:|
+| *Query 6: client versions per operating system, counted.* |
 
 `AgentVersion` is [documented](https://learn.microsoft.com/azure/azure-monitor/reference/tables/networkaccesstraffic) only as "the version of the agent connecting", among fields that otherwise deal with AI agents — it is the client version, and it matched my installed build. Since this only shows the clients that are connecting, the software inventory of Defender for Endpoint is a very good option as well:
 
