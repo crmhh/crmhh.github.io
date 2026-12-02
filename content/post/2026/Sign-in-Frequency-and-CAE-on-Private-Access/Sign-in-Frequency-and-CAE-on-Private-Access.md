@@ -227,7 +227,9 @@ NetworkAccessTraffic
 | order by Token3PIssuedAt asc
 ```
 
-*Query 5: the traffic log joined with the sign-in that issued the token.*
+| ![Result of Query 5: the traffic log joined with the sign-in that issued the token](/post/2026/Sign-in-Frequency-and-CAE-on-Private-Access/images/query-5-result.png) |
+|:--:|
+| *Query 5: the traffic log joined with the sign-in that issued the token.* |
 
 In my lab the matched sign-ins were exactly five minutes after `Token3PIssuedAt`. To be honest, I only noticed that because the timestamps did not match while I was searching for the right token id. Subtract those five minutes and the token lifetime lands exactly in the expected 60 to 90 minutes.
 
