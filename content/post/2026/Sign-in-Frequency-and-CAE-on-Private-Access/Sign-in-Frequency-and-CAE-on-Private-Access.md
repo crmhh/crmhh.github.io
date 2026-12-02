@@ -206,7 +206,9 @@ NetworkAccessTraffic
 | order by Token3PIssuedAt asc
 ```
 
-*Query 4: the tokens of one user, and how many connections each of them carried.*
+| ![Result of Query 4: tokens in the traffic log and the connections they carried](/post/2026/Sign-in-Frequency-and-CAE-on-Private-Access/images/query-4-result.png) |
+|:--:|
+| *Query 4: the tokens of one user, and how many connections each of them carried — between two and twelve, and the first connection always a little more than five minutes after `Token3PIssuedAt`.* |
 
 In the `NetworkAccessTraffic` logs I first searched the Entra token id in the `UniqueTokenId` field — the description in the docs looks like it should be the one — and only a full text search in `EntraIdSignInEvents` brought me to the `Token3PUniqueId` field. On the Private Access rows I looked at, `UniqueTokenId` is empty. A nice additional find is that in addition to the token id there are also the `Token3PIssuedAt` and `Token3PExpiry` fields, allowing us to calculate the token lifetimes — I get up to almost 95 minutes, which is above the documented 60 to 90 minutes. My suspicion is that `Token3PIssuedAt` is not the issue time at all, but the token's not-before.
 
