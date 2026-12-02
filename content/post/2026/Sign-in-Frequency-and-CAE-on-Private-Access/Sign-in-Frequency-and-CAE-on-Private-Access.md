@@ -186,7 +186,9 @@ EntraIdSignInEvents
 | order by Timestamp asc
 ```
 
-*Query 3: all sign-ins of the client, without a filter on error codes.*
+| ![Result of Query 3: all sign-ins of the client, including the successful ones](/post/2026/Sign-in-Frequency-and-CAE-on-Private-Access/images/query-3-result.png) |
+|:--:|
+| *Query 3: all sign-ins of the client, without a filter on error codes — the rows with `ErrorCode` 0 that follow each gate, and the switch from `nonInteractiveUser` to `interactiveUser` in between.* |
 
 > 💡 A side observation from looking at the logs: as with sign-in frequency, GSA goes its own way for CAE as well. The tokens for Private Access show up in `AuthenticationProcessingDetails` with `Is CAE Token` **false**, and they carry an ordinary access token lifetime of 60 to 90 minutes instead of the long one a CAE-capable token would get. You can see that in Query 4 against the network logs below.
 
