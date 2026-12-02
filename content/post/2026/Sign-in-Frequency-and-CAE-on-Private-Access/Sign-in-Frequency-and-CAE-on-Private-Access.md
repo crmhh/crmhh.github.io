@@ -114,7 +114,7 @@ Which one you want depends heavily on your use case and your implementation stra
 
 Both variants share a risk that is not entirely obvious, but very relevant in practice: **outdated Windows clients**. The reason is that the Device platforms condition only distinguishes operating systems, not client versions.
 
-To prepare the implementation, Microsoft recommends Report-only mode in Conditional Access and an evaluation of the traffic logs, for which I have Query 6 and Query 7 below. I am sceptical about the first one, since Report-only tells you which users a policy would hit, not which client version they are running.
+To prepare the implementation, Microsoft recommends Report-only mode in Conditional Access and an evaluation of the traffic logs, for which I have Query 6 below. I am sceptical about the first one, since Report-only tells you which users a policy would hit, not which client version they are running.
 
 Interestingly, Universal CAE has the same version dependency and resolves it as a fail-open: it needs the Windows client **1.8.239.0 or later**, and on other platforms it simply *"[uses regular access tokens](https://learn.microsoft.com/entra/global-secure-access/reference-current-known-limitations)"*.
 
@@ -248,16 +248,7 @@ NetworkAccessTraffic
 |:--:|
 | *Query 6: client versions per operating system, counted.* |
 
-`AgentVersion` is [documented](https://learn.microsoft.com/azure/azure-monitor/reference/tables/networkaccesstraffic) only as "the version of the agent connecting", among fields that otherwise deal with AI agents — it is the client version, and it matched my installed build. Since this only shows the clients that are connecting, the software inventory of Defender for Endpoint is a good second source, with two caveats: it only covers devices that deliver Defender Vulnerability Management data, and the client has to be picked up by the product catalog. In my lab it showed up on one of three onboarded devices, while on another one the client was running and simply missing from the inventory. So I would use it as a cross-check rather than as a complete picture:
-
-```kusto
-DeviceTvmSoftwareInventory
-| where SoftwareName has "secure_access"
-| summarize Devices = dcount(DeviceId) by SoftwareVendor, SoftwareName, SoftwareVersion
-| order by SoftwareVersion asc
-```
-
-*Query 7: client versions from the software inventory of Defender for Endpoint.*
+`AgentVersion` is [documented](https://learn.microsoft.com/azure/azure-monitor/reference/tables/networkaccesstraffic) only as "the version of the agent connecting", among fields that otherwise deal with AI agents — it is the client version, and it matched my installed build. Since this only shows the clients that are connecting, it is worth cross-checking the installed versions in Intune or in the software inventory of Defender for Endpoint. The inventory in Defender did not list the client on every device in my lab, so the traffic log stays my primary source.
 
 ## The device signal in Universal CAE
 
