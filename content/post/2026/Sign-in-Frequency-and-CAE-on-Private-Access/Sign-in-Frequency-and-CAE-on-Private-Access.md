@@ -146,7 +146,7 @@ EntraIdSignInEvents
 
 | ![Result of Query 1: the prompts of the Private Access client in EntraIdSignInEvents](/post/2026/Sign-in-Frequency-and-CAE-on-Private-Access/images/query-1-result.png) |
 |:--:|
-| *Query 1: the prompts of the Private Access client, with the error messages joined in — four `70043` at the token endpoint, then `70046` at the authorize endpoint.* |
+| *Query 1: the prompts of the Private Access client, with the error messages joined in.* |
 
 > 💡 The error messages in that query do not come from the log, they come from [Fabian Bader's list of Entra ID error codes](https://cloudbrothers.info/en/entra-id-azure-ad-signin-errors/), published as JSON in [f-bader/EntraID-ErrorCodes](https://github.com/f-bader/EntraID-ErrorCodes) and joined in with those first two lines. The messages are templates, so the placeholders `{issueDate}` and `{time}` stay literal — those values are not in the log either.
 
@@ -172,7 +172,7 @@ EntraIdSignInEvents
 
 | ![Result of Query 2: one row per re-authentication gate](/post/2026/Sign-in-Frequency-and-CAE-on-Private-Access/images/query-2-result.png) |
 |:--:|
-| *Query 2: one row per re-authentication, with the number of token requests it took — five in almost every gate. `Seconds` covers the log entries of one gate, not the time the user needs for the prompt.* |
+| *Query 2: one row per re-authentication. `Seconds` covers the log entries of one gate, not the time the user needs for the prompt.* |
 
 > 💡 If you can't use the Defender XDR table, use `ResultType` in `SigninLogs` and `AADNonInteractiveUserSignInLogs`, because a big part of the communication is non-interactive and can only be seen there.
 
@@ -188,7 +188,7 @@ EntraIdSignInEvents
 
 | ![Result of Query 3: all sign-ins of the client, including the successful ones](/post/2026/Sign-in-Frequency-and-CAE-on-Private-Access/images/query-3-result.png) |
 |:--:|
-| *Query 3: all sign-ins of the client, without a filter on error codes — the rows with `ErrorCode` 0 that follow each gate, and the switch from `nonInteractiveUser` to `interactiveUser` in between.* |
+| *Query 3: all sign-ins of the client, without a filter on error codes.* |
 
 > 💡 A side observation from looking at the logs: as with sign-in frequency, GSA goes its own way for CAE as well. The tokens for Private Access show up in `AuthenticationProcessingDetails` with `Is CAE Token` **false**, and they carry an ordinary access token lifetime of 60 to 90 minutes instead of the long one a CAE-capable token would get. You can see that in Query 4 against the network logs below.
 
@@ -208,7 +208,7 @@ NetworkAccessTraffic
 
 | ![Result of Query 4: tokens in the traffic log and the connections they carried](/post/2026/Sign-in-Frequency-and-CAE-on-Private-Access/images/query-4-result.png) |
 |:--:|
-| *Query 4: the tokens of one user, and how many connections each of them carried — between two and twelve, and the first connection always a little more than five minutes after `Token3PIssuedAt`.* |
+| *Query 4: the tokens of one user, and the connections they carried.* |
 
 In the `NetworkAccessTraffic` logs I first searched the Entra token id in the `UniqueTokenId` field — the description in the docs looks like it should be the one — and only a full text search in `EntraIdSignInEvents` brought me to the `Token3PUniqueId` field. On the Private Access rows I looked at, `UniqueTokenId` is empty. A nice additional find is that in addition to the token id there are also the `Token3PIssuedAt` and `Token3PExpiry` fields, allowing us to calculate the token lifetimes — I get up to almost 95 minutes, which is above the documented 60 to 90 minutes. My suspicion is that `Token3PIssuedAt` is not the issue time at all, but the token's not-before.
 
