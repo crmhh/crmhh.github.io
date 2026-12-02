@@ -41,11 +41,11 @@ Both features are tied to that token:
 
 ## Every time strict and the five-minute window
 
-At the same time as the GSA support for sign-in frequency every time, a new control also arrived in Conditional Access: **Every time strict (preview)**. Microsoft's [configuration guide](https://learn.microsoft.com/entra/global-secure-access/how-to-configure-sign-in-every-time) is very clear and direct about this control:
+At the same time as the GSA support for sign-in frequency every time, a new control also arrived in Conditional Access: **Every time strict (preview)**. Microsoft's [configuration guide](https://learn.microsoft.com/entra/global-secure-access/how-to-configure-sign-in-every-time) says this about the control:
 
-> Select **Every time strict (preview)**. The **Every time** option does not apply to Global Secure Access private applications.
+> Select **Every time strict (preview)** for Global Secure Access private applications. The **Every time strict (preview)** control supports the 5-minute enforcement in Global Secure Access. The **Every time** option only works when access tokens expire, which would mean that the user will be re-authenticated only once every 60-90 minutes, upon expiration of the access token.
 
-Since the documentation does not clearly specify how an existing **Every time** policy affects a private application, my clear advice is to reconfigure the policy if there are any active policies in place.
+That also answers what an existing **Every time** policy does on a private application: it still applies, but only when the access token expires, so the user re-authenticates every 60 to 90 minutes instead of every five minutes. If you have such a policy in place, you should change it to the new control.
 
 `Every time strict` is a new control that can be used independently of GSA. Microsoft lists as examples of the intended use cases applications that require a completely new authentication every time sensitive data is accessed, like electronic prescriptions or payment authorizations. They also explicitly point out that this feature shouldn't be used across the board, but only for selected apps. Office 365 applications are explicitly named as unsupported.
 
@@ -54,8 +54,6 @@ However, there is one detail that you'll only notice if you compare the "Conditi
 Microsoft has documented this example: a user authenticates at 09:01:15, closes the terminal at 09:01:55, reopens it at 09:03:45 and is *not* prompted. At 09:10:34 they are, because more than five minutes have passed since 09:01:15. Note that the relevant timestamps are from the sign-in instead of the connection.
 
 From the observations in my lab I can confirm that there were prompts for connections opened a little over five minutes after the sign-in, logged with the error `70043` — but no prompts and no log entries in Entra at all for connections opened inside the five-minute window. GSA is evidently checking this time by itself, without asking Entra at that moment.
-
-> 💡 The older session-lifetime article still lists "Microsoft Entra Private Access doesn't support setting sign-in frequency to every time" under Known issues. Unfortunately, Microsoft has published for this a separate documentation page instead of fixing the first one, so now both exist side by side, and there is a risk of ending up on the wrong page.
 
 ## Who actually enforces the five minutes
 
@@ -271,9 +269,9 @@ This part is essential and easy to miss: the device signal only has an effect if
 
 > 💡 One thing was not really clear to me from its first introduction, and I stumbled over it again while examining this new feature: which time and how many prompts can I expect, and why does it vary?
 >
-> The documentation looked confusing to me as well, since the concept page says it takes two minutes and the known-limitations page says three prompts and up to a six-minute grace period.
+> After some more tests I came to the conclusion that the grace period is per tunnel. In my lab I saw on a client with connected Private Access and Microsoft 365 profiles three prompts, at 1:18, 3:13 and 5:17 after the trigger, so the disconnect takes longer the more traffic forwarding profiles you run. I can't tell which prompt belongs to which tunnel.
 >
-> After doing some more tests I figured out that both are right, because the grace period is per channel (including the Entra channel). In my lab I saw on a client with connected Private Access and Microsoft 365 profiles three prompts, at 1:18, 3:13 and 5:17 after the trigger, so the disconnect takes longer the more traffic forwarding profiles you run. I can't tell which prompt belongs to which channel.
+> Fortunately this is now confirmed in the documentation as well: the known-limitations article was changed and states that the client prompts the user separately for each enabled tunnel, with a two-minute grace period each.
 
 ## Summary
 
@@ -301,7 +299,6 @@ Thanks to [Alexander Pavlovsky](https://www.linkedin.com/in/alexpav/) for input,
 - [Microsoft Learn: Microsoft Entra Private Access sign-in every time (preview)](https://learn.microsoft.com/entra/global-secure-access/concept-private-access-sign-in-every-time)
 - [Microsoft Learn: Configure sign-in every time for Microsoft Entra Private Access (preview)](https://learn.microsoft.com/entra/global-secure-access/how-to-configure-sign-in-every-time)
 - [Microsoft Learn: Conditional Access adaptive session lifetime policies](https://learn.microsoft.com/entra/identity/conditional-access/concept-session-lifetime) — where **Every time strict (preview)** is specified
-- [Microsoft Learn: Configure adaptive session lifetime policies](https://learn.microsoft.com/entra/identity/conditional-access/howto-conditional-access-session-lifetime) — the older article, still carrying the Known issue
 - [Microsoft Learn: Universal Continuous Access Evaluation](https://learn.microsoft.com/entra/global-secure-access/concept-universal-continuous-access-evaluation)
 - [Microsoft Learn: Known limitations for Global Secure Access](https://learn.microsoft.com/entra/global-secure-access/reference-current-known-limitations)
 - [Microsoft Learn: Conditional Access device platform conditions](https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-conditions#device-platforms)
