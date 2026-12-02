@@ -248,7 +248,7 @@ NetworkAccessTraffic
 |:--:|
 | *Query 6: client versions per operating system, counted.* |
 
-`AgentVersion` is [documented](https://learn.microsoft.com/azure/azure-monitor/reference/tables/networkaccesstraffic) only as "the version of the agent connecting", among fields that otherwise deal with AI agents — it is the client version, and it matched my installed build. Since this only shows the clients that are connecting, the software inventory of Defender for Endpoint is a very good option as well:
+`AgentVersion` is [documented](https://learn.microsoft.com/azure/azure-monitor/reference/tables/networkaccesstraffic) only as "the version of the agent connecting", among fields that otherwise deal with AI agents — it is the client version, and it matched my installed build. Since this only shows the clients that are connecting, the software inventory of Defender for Endpoint is a good second source, with two caveats: it only covers devices that deliver Defender Vulnerability Management data, and the client has to be picked up by the product catalog. In my lab it showed up on one of three onboarded devices, while on another one the client was running and simply missing from the inventory. So I would use it as a cross-check rather than as a complete picture:
 
 ```kusto
 DeviceTvmSoftwareInventory
