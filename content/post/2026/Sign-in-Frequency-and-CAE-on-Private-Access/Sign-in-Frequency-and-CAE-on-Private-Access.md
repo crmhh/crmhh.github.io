@@ -144,7 +144,9 @@ EntraIdSignInEvents
 | order by Timestamp asc
 ```
 
-*Query 1: the prompts of the Private Access client, with the error messages joined in.*
+| ![Result of Query 1: the prompts of the Private Access client in EntraIdSignInEvents](/post/2026/Sign-in-Frequency-and-CAE-on-Private-Access/images/query-1-result.png) |
+|:--:|
+| *Query 1: the prompts of the Private Access client, with the error messages joined in — four `70043` at the token endpoint, then `70046` at the authorize endpoint.* |
 
 > 💡 The error messages in that query do not come from the log, they come from [Fabian Bader's list of Entra ID error codes](https://cloudbrothers.info/en/entra-id-azure-ad-signin-errors/), published as JSON in [f-bader/EntraID-ErrorCodes](https://github.com/f-bader/EntraID-ErrorCodes) and joined in with those first two lines. The messages are templates, so the placeholders `{issueDate}` and `{time}` stay literal — those values are not in the log either.
 
