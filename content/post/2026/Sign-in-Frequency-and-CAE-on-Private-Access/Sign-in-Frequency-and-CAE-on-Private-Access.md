@@ -2,10 +2,10 @@
 layout:     post
 title:      "Controlling Private Access Sessions: Sign-in Frequency and Universal CAE"
 subtitle:   "What each of them improves, how they divide the work, and why Private Access needs both."
-date:       2099-01-01
-draft:      true
+date:       2026-12-02
+draft:      false
 author:     "Chris Brumm"
-URL:        "/2026/11/Sign-in-Frequency-and-CAE-on-Private-Access/"
+URL:        "/2026/12/Sign-in-Frequency-and-CAE-on-Private-Access/"
 tags:
     - Entra
     - Global Secure Access
