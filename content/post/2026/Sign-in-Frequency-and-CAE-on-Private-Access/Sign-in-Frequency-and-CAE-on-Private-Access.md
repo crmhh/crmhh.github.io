@@ -182,7 +182,7 @@ Note that with these queries you only see prompts, and no successful sign-ins or
 EntraIdSignInEvents
 | where Timestamp > ago(1h)
 | where Application startswith "ZTNA Network Access Client"
-| project Timestamp, ResourceDisplayName, LogonType, ErrorCode, UniqueTokenId, SessionId
+| project Timestamp, AccountUpn, DeviceName, ResourceDisplayName, LogonType, ErrorCode, UniqueTokenId, SessionId
 | order by Timestamp asc
 ```
 
