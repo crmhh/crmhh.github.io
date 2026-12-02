@@ -170,7 +170,9 @@ EntraIdSignInEvents
 | order by Start asc
 ```
 
-*Query 2: one row per re-authentication, with the number of token requests it took.*
+| ![Result of Query 2: one row per re-authentication gate](/post/2026/Sign-in-Frequency-and-CAE-on-Private-Access/images/query-2-result.png) |
+|:--:|
+| *Query 2: one row per re-authentication, with the number of token requests it took — five in almost every gate. `Seconds` covers the log entries of one gate, not the time the user needs for the prompt.* |
 
 > 💡 If you can't use the Defender XDR table, use `ResultType` in `SigninLogs` and `AADNonInteractiveUserSignInLogs`, because a big part of the communication is non-interactive and can only be seen there.
 
